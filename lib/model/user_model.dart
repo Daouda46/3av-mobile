@@ -9,11 +9,15 @@ class User {
     String? fonction;
     String? emploi;
     String? matricule;
+    String? section;
     String? grade;
+    int first_connexion;
     int? fonction_id;
+    int? service_id;
     int? emploi_id;
     int role_id;
     int? grade_id;
+    int? localite_id;
     String? image;
    Service? service;
 
@@ -22,10 +26,14 @@ class User {
     required this.nom,
     required this.prenom,
    required this.role_id,
+    required this.first_connexion,
     this.telephone,
+    this.section,
     this.fonction_id,
+    this.localite_id,
     this.fonction,
     this.emploi_id,
+    this.service_id,
     this.matricule,
     this.emploi,
     this.grade_id,
@@ -41,9 +49,13 @@ class User {
       nom: map['nom'] ?? '',
       prenom: map['prenom'] ?? '',
       matricule: map['matricule'] ?? '',
+      section: map['section'] ?? '',
       email: map['email'] ?? '',
+      first_connexion: map['first_connexion'] ?? 0,
+      localite_id: map['localite_id'] ?? 0,
       telephone: map['telephone'],
       fonction_id: map['fonction_id'],
+      service_id: map['service_id'],
       emploi_id: map['emploi_id'],
       grade_id: map['grade_id'],
       role_id: map['role_id'],
@@ -58,9 +70,13 @@ class User {
       'nom': nom,
       'prenom': prenom,
       'matricule': matricule,
+      'section': section,
       'email': email,
       'telephone': telephone,
       'fonction_id': fonction_id,
+      'service_id': service_id,
+      'localite_id': localite_id,
+      'first_connexion': first_connexion,
       'emploi_id': emploi_id,
       'grade_id': grade_id,
       'role_id': role_id,

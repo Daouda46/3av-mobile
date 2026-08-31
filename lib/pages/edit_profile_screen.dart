@@ -31,9 +31,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   late TextEditingController nomController;
   late TextEditingController prenomController;
+  late TextEditingController matriculeController;
   late TextEditingController emailController;
   late TextEditingController telephoneController;
-  late TextEditingController matriculeController;
 
   int? selectedFonctionId;
   int? selectedEmploiId;
@@ -74,21 +74,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _financeController.getListeEmplois().then((_) {
-      setState(() {}); // force rebuild quand la liste est dispo
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _financeController.getListeEmplois();
+      _financeController.getListeFonctions();
+      _financeController.getListeGrades();
     });
-    _financeController.getListeFonctions().then((_) {
-      setState(() {});
-    });
-    _financeController.getListeGrades().then((_) {
-      setState(() {});
-    });
+    // _financeController.getListeEmplois().then((_) {
+    //   setState(() {}); // force rebuild quand la liste est dispo
+    // });
+    // _financeController.getListeFonctions().then((_) {
+    //   setState(() {});
+    // });
+    // _financeController.getListeGrades().then((_) {
+    //   setState(() {});
+    // });
     final user = _authController.user.value;
     nomController = TextEditingController(text: user?.nom ?? '');
     prenomController = TextEditingController(text: user?.prenom ?? '');
+    matriculeController = TextEditingController(text: user?.matricule ?? '');
     emailController = TextEditingController(text: user?.email ?? '');
     telephoneController = TextEditingController(text: user?.telephone ?? '');
-    matriculeController = TextEditingController(text: user?.matricule ?? '');
     selectedFonctionId = user?.fonction_id;
     selectedEmploiId = user?.emploi_id;
     selectedRoleId = user?.role_id;
@@ -195,9 +200,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       await _authController.updateUserRemote(
         nom: nomController.text.trim(),
         prenom: prenomController.text.trim(),
+        matricule: matriculeController.text.trim(),
         email: emailController.text.trim(),
         telephone: telephoneController.text.trim(),
-        matricule: matriculeController.text.trim(),
         fonction_id: selectedFonctionId ?? 0,
         emploi_id: selectedEmploiId ?? 0,
         role_id: selectedRoleId ?? 0,
@@ -251,7 +256,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                             )
                                             as ImageProvider
                                         : const AssetImage(
-                                          "images/doctor1.jpg",
+                                          "images/avatar1.jpg",
                                         ),
                               );
                             }),
@@ -417,44 +422,45 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-Widget _buildDropdown<T>(
-  String label,
-  int? selectedId,
-  List<T> items,
-  int Function(T) getId, // fonction pour récupérer l'id
-  String Function(T) getLabel, // fonction pour récupérer le libelle
-  Function(int?) onChanged,
-  IconData icon,
-  bool isTablet,
-) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: DropdownButtonFormField<int>(
-      isExpanded: true, // ✅ évite les overflows horizontaux
-      value: items.any((item) => getId(item) == selectedId) ? selectedId : null,
-      items: items
-          .map(
-            (item) => DropdownMenuItem<int>(
-              value: getId(item),
-              child: Text(
-                getLabel(item),
-                overflow: TextOverflow.ellipsis, // ✅ coupe le texte
-                maxLines: 1,
-              ),
-            ),
-          )
-          .toList(),
-      onChanged: onChanged,
-      decoration: InputDecoration(
-        prefixIcon: Icon(icon, size: isTablet ? 26 : 22),
-        labelText: label,
-        labelStyle: TextStyle(fontSize: isTablet ? 18 : 16),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        filled: true,
-        fillColor: Colors.grey.shade100,
+  Widget _buildDropdown<T>(
+    String label,
+    int? selectedId,
+    List<T> items,
+    int Function(T) getId, // fonction pour récupérer l'id
+    String Function(T) getLabel, // fonction pour récupérer le libelle
+    Function(int?) onChanged,
+    IconData icon,
+    bool isTablet,
+  ) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: DropdownButtonFormField<int>(
+        isExpanded: true, // ✅ évite les overflows horizontaux
+        value:
+            items.any((item) => getId(item) == selectedId) ? selectedId : null,
+        items:
+            items
+                .map(
+                  (item) => DropdownMenuItem<int>(
+                    value: getId(item),
+                    child: Text(
+                      getLabel(item),
+                      overflow: TextOverflow.ellipsis, // ✅ coupe le texte
+                      maxLines: 1,
+                    ),
+                  ),
+                )
+                .toList(),
+        onChanged: onChanged,
+        decoration: InputDecoration(
+          prefixIcon: Icon(icon, size: isTablet ? 26 : 22),
+          labelText: label,
+          labelStyle: TextStyle(fontSize: isTablet ? 18 : 16),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+          filled: true,
+          fillColor: Colors.grey.shade100,
+        ),
       ),
-    ),
-  );
-}
-
+    );
+  }
 }

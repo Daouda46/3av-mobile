@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:catalogue_3av/model/Localite.dart';
 import 'package:catalogue_3av/model/emploi.dart';
 import 'package:catalogue_3av/model/fonction.dart';
 import 'package:catalogue_3av/model/grade.dart';
@@ -31,14 +32,16 @@ class FinanceController extends GetxController {
   final RxList<Fonction> fonctions = <Fonction>[].obs;
   final RxList<Grade> grades = <Grade>[].obs;
   final RxList<Emploi> emplois = <Emploi>[].obs;
+  final RxList<Localite> localites = <Localite>[].obs;
   final RxList<SuiviPret> suiviPrets = <SuiviPret>[].obs;
 
-  Future<bool> enregistrerPret({
+  Future<bool> enregistrerPret1({
     required double montant,
     required int trimestre,
     required int montantTotal,
     required String modePaiement,
     required String contact,
+    required File fichier,
   }) async {
     isLoading.value = true;
     final data = {
@@ -85,6 +88,61 @@ class FinanceController extends GetxController {
       isLoading.value = false;
     }
     return false;
+  }
+
+  Future<bool> enregistrerPret({
+    required double montant,
+    required int trimestre,
+    required int montantTotal,
+    required String modePaiement,
+    required String contact,
+    required File fichier, // <-- on ajoute ce paramètre
+  }) async {
+    isLoading.value = true;
+
+    try {
+      var request = http.MultipartRequest('POST', Uri.parse('$url/pret_store'));
+      print(fichier);
+      // Ajout des champs texte
+      request.fields['montant'] = montant.toString();
+      request.fields['trimestre'] = trimestre.toString();
+      request.fields['montant_total'] = montantTotal.toString();
+      request.fields['mode_paiement'] = modePaiement;
+      request.fields['contact'] = contact;
+
+      // Ajout du header Authorization
+      request.headers['Authorization'] = 'Bearer ${_authController.token}';
+      request.headers['Accept'] = 'application/json';
+
+      // Ajout du fichier
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'fichier', // <-- le nom du champ attendu par le backend
+          fichier.path,
+        ),
+      );
+
+      // Envoi de la requête
+      final streamedResponse = await request.send().timeout(
+        const Duration(seconds: 30),
+      );
+      final response = await http.Response.fromStream(streamedResponse);
+
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        await getListePret();
+        return true; // ici on retourne true car succès
+      } else {
+        _handleErrorResponse(response);
+      }
+    } on TimeoutException {
+      _showError("Timeout - Serveur non disponible");
+    } catch (e) {
+      _showError("Erreur inattendue: ${e.toString()}");
+    } finally {
+      isLoading.value = false;
+    }
+
+    return false; // si on passe ici, c’est un échec
   }
 
   Future<bool> enregistrerPrestation({
@@ -315,6 +373,36 @@ class FinanceController extends GetxController {
         final decoded = json.decode(response.body);
         if (decoded is List) {
           emplois.value = decoded.map((e) => Emploi.fromJson(e)).toList();
+          return true;
+        } else {
+          debugPrint('Erreur: réponse non liste: $decoded');
+        }
+      } else {
+        debugPrint(
+          'Erreur API: status ${response.statusCode}, body: ${response.body}',
+        );
+      }
+    } catch (e, stacktrace) {
+      debugPrint('Exception dans grades: $e\n$stacktrace');
+    } finally {
+      isLoading.value = false;
+    }
+    return false;
+  }
+  Future<bool> getListeLocalite() async {
+    isLoading.value = true;
+    try {
+      final response = await http.get(
+        Uri.parse('$url/localite_index'),
+        headers: {
+          'Accept': 'application/json',
+          'Authorization': 'Bearer ${_authController.token}',
+        },
+      );
+      if (response.statusCode == 200) {
+        final decoded = json.decode(response.body);
+        if (decoded is List) {
+          localites.value = decoded.map((e) => Localite.fromJson(e)).toList();
           return true;
         } else {
           debugPrint('Erreur: réponse non liste: $decoded');

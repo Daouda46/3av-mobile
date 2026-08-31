@@ -4,6 +4,7 @@ import '../model/user_model.dart';
 final List<User> users = [
   User(
     id: 1,
+    first_connexion: 0,
     nom: 'Berthe',
     prenom: 'Aboubacar',
     telephone: '0707164609',
@@ -21,6 +22,7 @@ final List<User> users = [
   ),
   User(
     id: 2,
+    first_connexion: 0,
     nom: 'Konan',
     prenom: 'Fulgence',
     telephone: '0141525487',
@@ -38,6 +40,7 @@ final List<User> users = [
   ),
   User(
     id: 3,
+    first_connexion: 0,
     nom: 'Kouame',
     prenom: 'Justine',
     telephone: '0152636984',
@@ -55,6 +58,7 @@ final List<User> users = [
   ),
   User(
     id: 4,
+    first_connexion: 0,
     nom: 'Traoré',
     prenom: 'Issa',
     telephone: '0569871230',
@@ -72,6 +76,7 @@ final List<User> users = [
   ),
   User(
     id: 5,
+    first_connexion: 0,
     nom: 'Soro',
     prenom: 'Fatou',
     telephone: '0587412369',

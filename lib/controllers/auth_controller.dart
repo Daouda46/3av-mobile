@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:catalogue_3av/model/service_model.dart';
+import 'package:catalogue_3av/pages/complete_profile.dart';
 import 'package:catalogue_3av/widgets/navbar_roots.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -68,7 +69,71 @@ class AuthentificationController extends GetxController {
     return {"status": response.statusCode, "data": data};
   }
   // Fonction pour se connecter
-  Future login({required String matricule, required String password}) async {
+  Future login({
+  required String matricule,
+  required String password,
+}) async {
+  try {
+    isLoading.value = true;
+
+    var data = {
+      'matricule': matricule,
+      'password': password,
+    };
+
+    var request = await http.post(
+      Uri.parse('${url}/login'),
+      headers: {
+        'Accept': 'application/json',
+        'User-Agent': 'Mozilla/5.0',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(data),
+    );
+
+    if (request.statusCode == 200) {
+      var responseData = json.decode(request.body);
+
+      // Récupération du token
+      token = responseData['access_token'];
+      box.write('access_token', token);
+
+      // Récupération des données utilisateur
+      var userData = responseData['user'];
+
+      // Conversion en objet User
+      user.value = User.fromJson(userData);
+
+      // Vérification de la première connexion
+      if (user.value!.first_connexion == 0) {
+        // Première connexion : compléter le profil
+        Get.offAll(() => CompleteProfil());
+      } else {
+        // Profil déjà complété
+        Get.offAll(() => NavBarRoots());
+      }
+    } else {
+      Get.snackbar(
+        "Connexion",
+        "Échec, identifiants incorrects",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
+  } catch (e) {
+    print("Erreur : $e");
+
+    Get.snackbar(
+      "Erreur",
+      "Une erreur s'est produite",
+      backgroundColor: Colors.red,
+      colorText: Colors.white,
+    );
+  } finally {
+    isLoading.value = false;
+  }
+}
+  Future login1({required String matricule, required String password}) async {
     try {
       isLoading.value = true;
       var data = {'matricule': matricule, 'password': password};
@@ -76,13 +141,15 @@ class AuthentificationController extends GetxController {
         Uri.parse('${url}/login'),
         headers: {
           'Accept': 'application/json',
+          'User-Agent': 'Mozilla/5.0',
           'Content-Type': 'application/json', // important pour JSON
         },
         body: jsonEncode(data), // on encode le Map en JSON string
       );
-
-      // print('statusCode: ${request.statusCode}');
-      // print('response body: ${request.body}');
+      //  print('${url}/login');
+      //  print('statusCode: ${request.statusCode}');
+      //  print('response header: ${request.headers}');
+      //  print('response body: ${request.body}');
 
       if (request.statusCode == 200) {
         var responseData = json.decode(request.body);
@@ -93,6 +160,7 @@ class AuthentificationController extends GetxController {
         var userData = responseData['user'];
         // print(userData);
         user.value = User.fromJson(userData);
+        
         Get.offAll(() => NavBarRoots());
       } else {
         Get.snackbar(
@@ -185,6 +253,91 @@ class AuthentificationController extends GetxController {
             val.fonction_id = fonction_id;
             val.emploi_id = emploi_id;
             val.role_id = role_id;
+            val.grade_id = grade_id;
+          }
+        });
+
+        Get.snackbar(
+          "Succès",
+          "Profil mis à jour avec succès",
+          backgroundColor: Colors.green,
+          colorText: Colors.white,
+        );
+      } else {
+        Get.snackbar(
+          "Erreur",
+          "Échec de mise à jour : ${response.statusCode}",
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
+      }
+    } catch (e) {
+      Get.snackbar(
+        "Erreur",
+        "Une erreur est survenue : $e",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
+  }
+  /// Met à jour l'utilisateur en local et sur le backend
+  Future<void> completeProfile({
+    required String nom,
+    required String prenom,
+      String? section,
+    required String matricule,
+     int first_connexion=1,
+     int? localite_id,
+    required String telephone,
+    required int service_id,
+    required int fonction_id,
+    required int emploi_id,
+    required int grade_id,
+  }) async {
+    final currentUser = user.value;
+    if (currentUser == null) {
+      Get.snackbar("Erreur", "Utilisateur non connecté");
+      return;
+    }
+
+    try {
+      final response = await http.put(
+        Uri.parse('$url/personnel_update/${currentUser.id}'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'first_connexion': 1,
+          'role_id': 3,
+          'localite_id': localite_id,
+          'section': section,
+          'telephone': telephone,
+          'matricule': matricule,
+          'nom': nom,
+          'prenom': prenom,
+          'fonction_id': fonction_id,
+          'emploi_id': emploi_id,
+          'grade_id': grade_id,
+          'service_id': service_id,
+        }),
+      );
+
+      if (response.statusCode == 200) {
+        // Mettre à jour l'utilisateur local avec les nouvelles valeurs
+        user.update((val) {
+          if (val != null) {
+      
+            val.first_connexion = 1;
+            val.localite_id = localite_id;
+            val.section = section;
+             val.service_id = service_id;
+            val.nom = nom;
+            val.prenom = prenom;
+            val.matricule = matricule;
+            val.telephone = telephone;
+            val.fonction_id = fonction_id;
+            val.emploi_id = emploi_id;
             val.grade_id = grade_id;
           }
         });

@@ -24,8 +24,8 @@ class Prestation {
       libelle: json['libelle']?.toString() ?? '',
       statut: json['statut']?.toString() ?? '',
       fichier: json['fichier']?.toString() ?? '',
-      datePrestation: json['date_prestation'] != null && json['date_prestation'] != ''
-          ? DateFormat('dd-MM-yyyy').parse(json['date_prestation'])
+      datePrestation: json['date_demande'] != null && json['date_demande'] != ''
+          ? DateFormat('dd-MM-yyyy').parse(json['date_demande'])
           : null,
     );
   }
@@ -37,7 +37,7 @@ class Prestation {
       'libelle': libelle,
       'statut': statut,
       'fichier': fichier,
-      'date_prestation': datePrestation != null
+      'date_demande': datePrestation != null
           ? DateFormat('dd-MM-yyyy').format(datePrestation!)
           : null,
     };

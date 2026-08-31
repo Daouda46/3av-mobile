@@ -100,9 +100,9 @@ class _ServiceScreemState extends State<ServiceScreem> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Expanded(child: _buildTabButton(0, "CF Central")),
-                  Expanded(child: _buildTabButton(1, "CF local")),
-                  Expanded(child: _buildTabButton(2, "Sous-Directions")),
+                  Expanded(child: _buildTabButton(0, "Central")),
+                  Expanded(child: _buildTabButton(1, "Local")),
+                  Expanded(child: _buildTabButton(2, "Sous-Direction")),
                   Expanded(child: _buildTabButton(3, "Diaspora")),
                 ],
               ),
