@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_bubble/chat_bubble.dart';
 
@@ -39,7 +40,7 @@ class ChatSample extends StatelessWidget {
               left: 20, top: 10, bottom: 25, right: 20
             ),
             decoration: BoxDecoration(
-              color: Color(0xFF7165D6),
+              color: AppColors.primary,
             ),
             child: Text(
               "Hello Doctor, Are you there ?",

@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -64,7 +65,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? const Color(0xFF0A0A0A) : AppColors.background,
       appBar: _buildAppBar(isDark),
       body: Obx(() {
         if (controller.isLoading.value) {
@@ -112,7 +113,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
         children: [
           Text(
             'Suivi des prêts',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -123,7 +124,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
             final count = controller.suiviPrets.length;
             return Text(
               '$count prêt${count > 1 ? 's' : ''} en cours',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: Colors.white.withOpacity(0.7),
@@ -134,8 +135,13 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
       ),
       centerTitle: false,
       elevation: 0,
-      backgroundColor: const Color(0xFF6C63FF),
+      backgroundColor: Colors.transparent,
       foregroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      toolbarHeight: AppBarStyle.toolbarHeight,
+      systemOverlayStyle: AppBarStyle.overlay,
+      shape: AppBarStyle.shape,
+      flexibleSpace: AppBarStyle.background,
       actions: [
         Container(
           margin: const EdgeInsets.only(right: 8),
@@ -199,7 +205,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
           BoxShadow(
             color: isDark 
               ? Colors.black.withOpacity(0.3) 
-              : const Color(0xFF6C63FF).withOpacity(0.06),
+              : AppColors.primary.withOpacity(0.06),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -251,16 +257,16 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                         children: [
                           Text(
                             formatMontant.format(pret.montant),
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : const Color(0xFF1E293B),
+                              color: isDark ? Colors.white : AppColors.ink,
                               letterSpacing: -0.5,
                             ),
                           ),
                           Text(
                             'Demande de prêt',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
                             ),
@@ -289,7 +295,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                           const SizedBox(width: 4),
                           Text(
                             statusLabel,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: statusColor,
@@ -434,10 +440,10 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                             // Label
                             Text(
                               labels[i],
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: isDark ? Colors.grey.shade300 : const Color(0xFF1E293B),
+                                color: isDark ? Colors.grey.shade300 : AppColors.ink,
                               ),
                               textAlign: TextAlign.center,
                             ),
@@ -451,7 +457,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                                   : status == "en cours"
                                   ? "En cours..."
                                   : "En attente",
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 10,
                                 fontWeight: status == "en cours" 
                                     ? FontWeight.w700 
@@ -512,7 +518,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.fill,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -522,7 +528,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
           const SizedBox(width: 4),
           Text(
             label,
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 10,
               fontWeight: FontWeight.w500,
               color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
@@ -579,12 +585,12 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF6C63FF).withOpacity(0.1),
+                            color: AppColors.primary.withOpacity(0.1),
                             borderRadius: BorderRadius.circular(14),
                           ),
                           child: const Icon(
                             Icons.receipt_long_rounded,
-                            color: Color(0xFF6C63FF),
+                            color: AppColors.primary,
                             size: 28,
                           ),
                         ),
@@ -595,15 +601,15 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                             children: [
                               Text(
                                 'Détails du prêt',
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF1E293B),
+                                  color: AppColors.ink,
                                 ),
                               ),
                               Text(
                                 'ID: ${pret.id}',
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 13,
                                   color: Colors.grey.shade500,
                                 ),
@@ -630,7 +636,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                           ),
                           child: Text(
                             isRefused ? 'Réfusé' : isApproved ? 'Approuvé' : 'En cours',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                               color: isRefused 
@@ -744,7 +750,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -752,10 +758,10 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
                 ),
                 Text(
                   value,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: valueColor ?? (isDark ? Colors.white : const Color(0xFF1E293B)),
+                    color: valueColor ?? (isDark ? Colors.white : AppColors.ink),
                   ),
                 ),
               ],
@@ -855,7 +861,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF1F5F9),
+                color: isDark ? const Color(0xFF1A1A1A) : AppColors.fill,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -867,16 +873,16 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
             const SizedBox(height: 20),
             Text(
               'Aucun prêt trouvé',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.grey.shade300 : const Color(0xFF1E293B),
+                color: isDark ? Colors.grey.shade300 : AppColors.ink,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Vous n\'avez pas encore de demande de prêt',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
               ),
@@ -886,7 +892,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
             ElevatedButton.icon(
               onPressed: () => controller.getListeSuiviPret(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6C63FF),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -896,7 +902,7 @@ class _SuiviPretsPageState extends State<SuiviPretsPage> with SingleTickerProvid
               icon: const Icon(Icons.refresh_rounded),
               label: Text(
                 'Actualiser',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w600,
                 ),
               ),

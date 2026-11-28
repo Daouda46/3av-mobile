@@ -1,432 +1,164 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
-import 'package:google_fonts/google_fonts.dart';
 
-import '../constants/constants.dart';
 import '../controllers/auth_controller.dart';
+import '../widgets/ui/ui.dart';
+import 'edit_profile_screen.dart';
 
 class MyProfileScreen extends StatelessWidget {
   static String routeName = 'MyProfileScreen';
-  
+
   final AuthentificationController _authentificationController = Get.find<AuthentificationController>();
+
+  MyProfileScreen({super.key});
+
+  String _v(String? value) => (value == null || value.trim().isEmpty) ? 'Non renseigné' : value;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final isTablet = MediaQuery.of(context).size.shortestSide >= 600;
-    final user = _authentificationController.user.value;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        body: Obx(() {
+          final user = _authentificationController.user.value;
+          final fullName = '${user?.nom ?? ''} ${user?.prenom ?? ''}'.trim();
 
-    return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF8FAFC),
-      appBar: _buildAppBar(isDark),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            // ===== HEADER =====
-            _buildHeader(user, isTablet, isDark),
-            
-            // ===== STATS =====
-            _buildStatsSection(user, isDark),
-            
-            // ===== INFO CARDS =====
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                children: [
-                  _buildInfoCard('Informations personnelles', [
-                    _buildInfoRow(Icons.email_rounded, 'Email', user?.email ?? 'Non défini', isDark),
-                    _buildInfoRow(Icons.phone_rounded, 'Téléphone', user?.telephone ?? 'Non défini', isDark),
-                    _buildInfoRow(Icons.badge_rounded, 'Matricule', user?.matricule?.toString() ?? 'N/A', isDark),
-                  ], isDark),
-                  
-                  const SizedBox(height: 16),
-                  
-                  _buildInfoCard('Informations professionnelles', [
-                    _buildInfoRow(Icons.work_rounded, 'Fonction', user?.fonction ?? 'Non défini', isDark),
-                    _buildInfoRow(Icons.business_center_rounded, 'Emploi', user?.emploi ?? 'Non défini', isDark),
-                    // _buildInfoRow(Icons.apartment_rounded, 'Service', user?.service ?? 'Non défini', isDark),
-                    // _buildInfoRow(Icons.verified_rounded, 'Rôle', user?.libelleRole ?? 'Non défini', isDark),
-                  ], isDark),
-                  
-                  const SizedBox(height: 16),
-                  
-                  _buildInfoCard('Informations générales', [
-                    _buildInfoRow(Icons.calendar_today_rounded, 'Date d\'adhésion', '01/01/2025', isDark),
-                    _buildInfoRow(Icons.attach_money_rounded, 'Exercice budgétaire', '2025', isDark),
-                  ], isDark),
-                ],
-              ),
-            ),
-            
-            const SizedBox(height: 24),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ===== APP BAR =====
-  PreferredSizeWidget _buildAppBar(bool isDark) {
-    return AppBar(
-      title: Text(
-        'Mon Profil',
-        style: GoogleFonts.inter(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: Colors.white,
-          letterSpacing: -0.5,
-        ),
-      ),
-      centerTitle: false,
-      elevation: 0,
-      backgroundColor: const Color(0xFF6C63FF),
-      foregroundColor: Colors.white,
-      actions: [
-        Container(
-          margin: const EdgeInsets.only(right: 8),
-          child: IconButton(
-            icon: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(Icons.edit_rounded, size: 22),
-            ),
-            onPressed: () {
-              // Naviguer vers l'édition du profil
-            },
-            splashRadius: 28,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ===== HEADER =====
-  Widget _buildHeader(user, bool isTablet, bool isDark) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF6C63FF),
-            Color(0xFF4F46E5),
-          ],
-        ),
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(32),
-          bottomRight: Radius.circular(32),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF6C63FF).withOpacity(0.3),
-            blurRadius: 20,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          // Avatar
-          Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withOpacity(0.3),
-                width: 4,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.15),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: CircleAvatar(
-              radius: isTablet ? 60 : 50,
-              backgroundImage: (user?.image != null && user!.image!.isNotEmpty)
-                  ? NetworkImage('${imageUrl}/${user.image!}') as ImageProvider
-                  : const AssetImage("images/avatar1.jpg"),
-              child: Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withOpacity(0.1),
-                      Colors.white.withOpacity(0.05),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          
-          // Nom
-          Text(
-            '${user?.nom ?? 'Non défini'} ${user?.prenom ?? ''}',
-            style: GoogleFonts.inter(
-              fontSize: isTablet ? 24 : 20,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-              letterSpacing: -0.5,
-            ),
-          ),
-          const SizedBox(height: 4),
-          
-          // Fonction
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              user?.fonction ?? 'Membre',
-              style: GoogleFonts.inter(
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.9),
-              ),
-            ),
-          ),
-          const SizedBox(height: 12),
-          
-          // Badge de statut
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.green.shade500.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(
-                color: Colors.green.shade400.withOpacity(0.3),
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: Colors.green.shade400,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  'Actif',
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.green.shade200,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ===== STATS SECTION =====
-  Widget _buildStatsSection(user, bool isDark) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200,
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark 
-              ? Colors.black.withOpacity(0.3) 
-              : const Color(0xFF6C63FF).withOpacity(0.06),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _buildStatItem(
-            icon: Icons.people_rounded,
-            label: 'Membres',
-            value: '1',
-            color: const Color(0xFF6C63FF),
-            isDark: isDark,
-          ),
-          _buildStatItem(
-            icon: Icons.attach_money_rounded,
-            label: 'Prêts',
-            value: '0',
-            color: Colors.green.shade400,
-            isDark: isDark,
-          ),
-          _buildStatItem(
-            icon: Icons.calendar_today_rounded,
-            label: 'Année',
-            value: '2025',
-            color: Colors.orange.shade400,
-            isDark: isDark,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatItem({
-    required IconData icon,
-    required String label,
-    required String value,
-    required Color color,
-    required bool isDark,
-  }) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: color, size: 22),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          value,
-          style: GoogleFonts.inter(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: isDark ? Colors.white : const Color(0xFF1E293B),
-          ),
-        ),
-        Text(
-          label,
-          style: GoogleFonts.inter(
-            fontSize: 11,
-            fontWeight: FontWeight.w500,
-            color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
-          ),
-        ),
-      ],
-    );
-  }
-
-  // ===== INFO CARD =====
-  Widget _buildInfoCard(String title, List<Widget> children, bool isDark) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200,
-          width: 1,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: isDark 
-              ? Colors.black.withOpacity(0.3) 
-              : const Color(0xFF6C63FF).withOpacity(0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Titre
-          Row(
-            children: [
-              Container(
-                width: 4,
-                height: 20,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF6C63FF), Color(0xFF4F46E5)],
-                  ),
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                title,
-                style: GoogleFonts.inter(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : const Color(0xFF1E293B),
-                  letterSpacing: -0.3,
+          return CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(child: _buildHero(context, user, fullName)),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
+                sliver: SliverList(
+                  delegate: SliverChildListDelegate([
+                    Transform.translate(
+                      offset: const Offset(0, -30),
+                      child: _buildQuickFacts(user),
+                    ),
+                    _section('Coordonnées', [
+                      InfoTile(icon: Icons.mail_outline_rounded, label: 'Email', value: _v(user?.email)),
+                      InfoTile(
+                        icon: Icons.phone_outlined,
+                        label: 'Téléphone',
+                        value: _v(user?.telephone),
+                        color: AppColors.success,
+                      ),
+                    ]),
+                    const SizedBox(height: 16),
+                    _section('Carrière', [
+                      InfoTile(icon: Icons.work_outline_rounded, label: 'Fonction', value: _v(user?.fonction), color: AppColors.accent),
+                      InfoTile(icon: Icons.business_center_outlined, label: 'Emploi', value: _v(user?.emploi), color: const Color(0xFF7C3AED)),
+                      InfoTile(icon: Icons.military_tech_outlined, label: 'Grade', value: _v(user?.grade), color: const Color(0xFF0891B2)),
+                    ]),
+                    const SizedBox(height: 24),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const EditProfileScreen()),
+                      ),
+                      icon: const Icon(Icons.edit_outlined, size: 20),
+                      label: const Text('Modifier mes informations'),
+                    ),
+                  ]),
                 ),
               ),
             ],
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _buildHero(BuildContext context, dynamic user, String fullName) {
+    return GradientHeader(
+      title: 'Mon profil',
+      showBack: true,
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 56),
+      actions: [
+        HeaderIconButton(
+          icon: Icons.edit_rounded,
+          tooltip: 'Modifier',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const EditProfileScreen()),
           ),
-          const SizedBox(height: 16),
-          ...children,
+        ),
+      ],
+      bottom: Center(
+        child: Column(
+          children: [
+            Hero(
+              tag: 'my-avatar',
+              child: AppAvatar(
+                name: fullName.isEmpty ? 'Membre' : fullName,
+                image: user?.image,
+                size: 108,
+                ringWidth: 4,
+                ringColor: Colors.white.withOpacity(0.6),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              fullName.isEmpty ? 'Utilisateur' : fullName,
+              textAlign: TextAlign.center,
+              style: AppTheme.font(size: 22, weight: FontWeight.w800, color: Colors.white),
+            ),
+            const SizedBox(height: 8),
+            StatusChip(
+              label: (user?.fonction ?? '').isEmpty ? 'Membre 3AV' : user!.fonction!,
+              icon: Icons.verified_rounded,
+              onDark: true,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQuickFacts(dynamic user) {
+    Widget fact(IconData icon, String label, String value, Color color) => Expanded(
+          child: Column(
+            children: [
+              IconBadge(icon: icon, color: color, size: 40, radius: 12),
+              const SizedBox(height: 8),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTheme.font(size: 14, weight: FontWeight.w800),
+              ),
+              Text(label, style: AppTheme.font(size: 11, color: AppColors.muted)),
+            ],
+          ),
+        );
+
+    String short(String? v) => (v == null || v.isEmpty) ? '—' : v;
+
+    return AppCard(
+      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+      child: Row(
+        children: [
+          fact(Icons.badge_outlined, 'Matricule', short(user?.matricule), AppColors.primary),
+          Container(width: 1, height: 48, color: AppColors.border),
+          fact(Icons.military_tech_outlined, 'Grade', short(user?.grade), AppColors.accent),
+          Container(width: 1, height: 48, color: AppColors.border),
+          fact(Icons.layers_outlined, 'Section', short(user?.section), AppColors.success),
         ],
       ),
     );
   }
 
-  // ===== INFO ROW =====
-  Widget _buildInfoRow(IconData icon, String label, String value, bool isDark) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
+  Widget _section(String title, List<Widget> tiles) {
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(
-              icon,
-              size: 18,
-              color: isDark ? Colors.grey.shade400 : const Color(0xFF6C63FF),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: GoogleFonts.inter(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
-                    color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: GoogleFonts.inter(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? Colors.white : const Color(0xFF1E293B),
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
+          Text(title, style: AppTheme.font(size: 16, weight: FontWeight.w800)),
+          const SizedBox(height: 6),
+          ...tiles,
         ],
       ),
     );

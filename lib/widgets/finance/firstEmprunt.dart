@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:catalogue_3av/constants/constants.dart';
 import 'package:catalogue_3av/model/pret.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ class FirstEmprunt extends StatelessWidget {
   FirstEmprunt({super.key, required this.pretList});
   final FinanceController _financeController = Get.put(FinanceController());
 
-  Color _getMutualColor() => Colors.purple;
+  Color _getMutualColor() => AppColors.primary;
   IconData _getMutualIcon() => Icons.credit_card;
 
 void _onValiderPaiement(int pretId) async {

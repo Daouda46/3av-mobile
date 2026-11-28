@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -130,7 +131,7 @@ class _HomeScreemState extends State<HomeScreem> {
                         ),
                       ),
                     ),
-                    Icon(Icons.search, color: Color(0xFF7165D6)),
+                    Icon(Icons.search, color: AppColors.primary),
                   ],
                 ),
               ),

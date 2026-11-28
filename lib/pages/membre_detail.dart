@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:get/get.dart';
@@ -96,7 +97,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? const Color(0xFF0A0A0A) : AppColors.background,
       appBar: _buildAppBar(isDark),
       body: SafeArea(
         child: Column(
@@ -118,7 +119,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                   
                   return RefreshIndicator(
                     onRefresh: _reloadPersonnel,
-                    color: const Color(0xFF6C63FF),
+                    color: AppColors.primary,
                     backgroundColor: isDark ? const Color(0xFF1A1A1A) : Colors.white,
                     child: GridView.builder(
                       controller: _scrollController,
@@ -148,7 +149,13 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
   // ============= APP BAR =============
   PreferredSizeWidget _buildAppBar(bool isDark) {
     return AppBar(
-      backgroundColor: isDark ? const Color(0xFF0F0F0F) : const Color(0xFF6C63FF),
+      backgroundColor: Colors.transparent,
+      foregroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      toolbarHeight: AppBarStyle.toolbarHeight,
+      systemOverlayStyle: AppBarStyle.overlay,
+      shape: AppBarStyle.shape,
+      flexibleSpace: AppBarStyle.background,
       elevation: 0,
       leading: IconButton(
         icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
@@ -158,20 +165,15 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Text(
-          //   widget.service,
-          //   style: GoogleFonts.inter(
-          //     fontSize: 18,
-          //     fontWeight: FontWeight.w700,
-          //     color: Colors.white,
-          //     letterSpacing: -0.5,
-          //   ),
-          // ),
+          Text(
+            'Tous les membres',
+            style: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
+          ),
           Obx(() {
             final count = getFilteredPersonnel().length;
             return Text(
               '$count membre${count > 1 ? 's' : ''}',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 12,
                 color: Colors.white.withOpacity(0.8),
               ),
@@ -205,7 +207,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
       ),
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF1F5F9),
+          color: isDark ? const Color(0xFF1A1A1A) : AppColors.fill,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isDark ? const Color(0xFF2A2A2A) : Colors.transparent,
@@ -215,19 +217,19 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
         child: TextField(
           controller: _searchController,
           focusNode: _searchFocusNode,
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 15,
-            color: isDark ? Colors.white : const Color(0xFF1E293B),
+            color: isDark ? Colors.white : AppColors.ink,
           ),
           decoration: InputDecoration(
             hintText: 'Rechercher un membre...',
-            hintStyle: GoogleFonts.inter(
+            hintStyle: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               color: isDark ? Colors.grey.shade500 : Colors.grey.shade400,
             ),
             prefixIcon: Icon(
               Icons.search_rounded,
-              color: isDark ? Colors.grey.shade500 : const Color(0xFF6C63FF),
+              color: isDark ? Colors.grey.shade500 : AppColors.primary,
               size: 22,
             ),
             suffixIcon: _searchController.text.isNotEmpty
@@ -282,7 +284,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
               end: Alignment.bottomRight,
               colors: isDark 
                 ? [const Color(0xFF1A1A1A), const Color(0xFF222222)]
-                : [Colors.white, const Color(0xFFF8FAFC)],
+                : [Colors.white, AppColors.background],
             ),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
@@ -295,7 +297,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
               BoxShadow(
                 color: isDark 
                   ? Colors.black.withOpacity(0.3) 
-                  : const Color(0xFF6C63FF).withOpacity(0.08),
+                  : AppColors.primary.withOpacity(0.08),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
                 spreadRadius: 2,
@@ -320,17 +322,17 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            const Color(0xFF6C63FF).withOpacity(0.2),
-                            const Color(0xFF6C63FF).withOpacity(0.05),
+                            AppColors.primary.withOpacity(0.2),
+                            AppColors.primary.withOpacity(0.05),
                           ],
                         ),
                         border: Border.all(
-                          color: const Color(0xFF6C63FF).withOpacity(0.2),
+                          color: AppColors.primary.withOpacity(0.2),
                           width: 2,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF6C63FF).withOpacity(0.15),
+                            color: AppColors.primary.withOpacity(0.15),
                             blurRadius: 16,
                             offset: const Offset(0, 4),
                           ),
@@ -374,10 +376,10 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: isDark ? Colors.white : const Color(0xFF1E293B),
+                    color: isDark ? Colors.white : AppColors.ink,
                     letterSpacing: -0.3,
                   ),
                 ),
@@ -390,10 +392,10 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                     textAlign: TextAlign.center,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF6C63FF),
+                      color: AppColors.primary,
                     ),
                   ),
                 const Spacer(),
@@ -419,7 +421,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                     Flexible(
                       child: Text(
                         user.telephone ?? 'Non défini',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                         ),
@@ -446,7 +448,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
             width: 100,
             height: 100,
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF1F5F9),
+              color: isDark ? const Color(0xFF1A1A1A) : AppColors.fill,
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -458,16 +460,16 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
           const SizedBox(height: 20),
           Text(
             'Aucun membre trouvé',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w600,
-              color: isDark ? Colors.grey.shade300 : const Color(0xFF1E293B),
+              color: isDark ? Colors.grey.shade300 : AppColors.ink,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             'Aucun membre n\'est rattaché à ce service',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
             ),

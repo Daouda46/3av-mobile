@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -14,7 +15,7 @@ class ContactUser extends StatelessWidget {
       final hex = user.couleur ?? '#6C63FF';
       return Color(int.parse(hex.replaceFirst('#', '0xff')));
     } catch (_) {
-      return const Color(0xFF6C63FF);
+      return AppColors.primary;
     }
   }
 
@@ -139,7 +140,7 @@ class ContactUser extends StatelessWidget {
                               ? Center(
                                   child: Text(
                                     _getInitials(),
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 36,
                                       fontWeight: FontWeight.w700,
                                       color: Colors.white,
@@ -153,7 +154,7 @@ class ContactUser extends StatelessWidget {
                       // Nom
                       Text(
                         '${user.nom} ${user.prenom}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
@@ -171,7 +172,7 @@ class ContactUser extends StatelessWidget {
                           ),
                           child: Text(
                             user.fonction!,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               color: Colors.white.withOpacity(0.9),
@@ -197,7 +198,7 @@ class ContactUser extends StatelessWidget {
                             const SizedBox(width: 4),
                             Text(
                               'Matricule: ${user.matricule ?? 'N/A'}',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w500,
                                 color: Colors.white.withOpacity(0.8),
@@ -315,7 +316,7 @@ class ContactUser extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               label,
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
                 color: Colors.grey.shade600,
@@ -354,16 +355,16 @@ class ContactUser extends StatelessWidget {
             children: [
               Icon(
                 Icons.info_rounded,
-                color: isDark ? Colors.grey.shade400 : const Color(0xFF6C63FF),
+                color: isDark ? Colors.grey.shade400 : AppColors.primary,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
                 'Informations',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
             ],
@@ -433,10 +434,10 @@ class ContactUser extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
+            color: isDark ? const Color(0xFF2A2A2A) : AppColors.fill,
             borderRadius: BorderRadius.circular(10),
           ),
-          child: Icon(icon, size: 18, color: isDark ? Colors.grey.shade400 : const Color(0xFF6C63FF)),
+          child: Icon(icon, size: 18, color: isDark ? Colors.grey.shade400 : AppColors.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -446,7 +447,7 @@ class ContactUser extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 11,
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -455,10 +456,10 @@ class ContactUser extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 value,
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
                 overflow: TextOverflow.ellipsis,
               ),
@@ -497,7 +498,7 @@ class ContactUser extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF8FAFC),
+        color: isDark ? const Color(0xFF1A1A1A) : AppColors.background,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200,
@@ -513,20 +514,20 @@ class ContactUser extends StatelessWidget {
               Icon(
                 badge['icon'],
                 size: 20,
-                color: badge['color'] ?? (isDark ? Colors.grey.shade400 : const Color(0xFF6C63FF)),
+                color: badge['color'] ?? (isDark ? Colors.grey.shade400 : AppColors.primary),
               ),
               const SizedBox(height: 4),
               Text(
                 badge['value'],
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
               Text(
                 badge['label'],
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
                   color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -566,7 +567,7 @@ class ContactUser extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF8FAFC),
+        color: isDark ? const Color(0xFF1A1A1A) : AppColors.background,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200,
@@ -582,15 +583,15 @@ class ContactUser extends StatelessWidget {
               Icon(
                 Icons.star_rounded,
                 size: 20,
-                color: isDark ? Colors.grey.shade400 : const Color(0xFF6C63FF),
+                color: isDark ? Colors.grey.shade400 : AppColors.primary,
               ),
               const SizedBox(width: 8),
               Text(
                 'Informations supplémentaires',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: isDark ? Colors.white : const Color(0xFF1E293B),
+                  color: isDark ? Colors.white : AppColors.ink,
                 ),
               ),
             ],
@@ -612,7 +613,7 @@ class ContactUser extends StatelessWidget {
                     children: [
                       Text(
                         info['title'] ?? '',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
                           color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -620,10 +621,10 @@ class ContactUser extends StatelessWidget {
                       ),
                       Text(
                         info['value'] ?? '',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: isDark ? Colors.white : const Color(0xFF1E293B),
+                          color: isDark ? Colors.white : AppColors.ink,
                         ),
                       ),
                     ],
@@ -694,7 +695,7 @@ class ContactUser extends StatelessWidget {
                   Navigator.pop(context);
                   _showShareDialog(context);
                 },
-                color: const Color(0xFF6C63FF),
+                color: AppColors.primary,
               ),
               const SizedBox(height: 8),
             ],
@@ -721,10 +722,10 @@ class ContactUser extends StatelessWidget {
       ),
       title: Text(
         label,
-        style: GoogleFonts.inter(
+        style: GoogleFonts.plusJakartaSans(
           fontSize: 15,
           fontWeight: FontWeight.w500,
-          color: const Color(0xFF1E293B),
+          color: AppColors.ink,
         ),
       ),
       trailing: Icon(
@@ -743,29 +744,29 @@ class ContactUser extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            const Icon(Icons.share_rounded, color: Color(0xFF6C63FF)),
+            const Icon(Icons.share_rounded, color: AppColors.primary),
             const SizedBox(width: 8),
             Text(
               'Partager',
-              style: GoogleFonts.inter(fontWeight: FontWeight.w700),
+              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
             ),
           ],
         ),
         content: Text(
           'Partager le contact de ${user.prenom} ${user.nom} ?',
-          style: GoogleFonts.inter(fontSize: 14),
+          style: GoogleFonts.plusJakartaSans(fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(
               'Annuler',
-              style: GoogleFonts.inter(color: Colors.grey.shade600),
+              style: GoogleFonts.plusJakartaSans(color: Colors.grey.shade600),
             ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6C63FF),
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -775,13 +776,13 @@ class ContactUser extends StatelessWidget {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text('Contact partagé !'),
-                  backgroundColor: Color(0xFF6C63FF),
+                  backgroundColor: AppColors.primary,
                 ),
               );
             },
             child: Text(
               'Partager',
-              style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+              style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w600),
             ),
           ),
         ],

@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../widgets/chat_sample.dart';
@@ -11,7 +12,7 @@ class ChatScreem extends StatelessWidget {
       appBar: PreferredSize(
         preferredSize: Size.fromHeight(60),
         child: AppBar(
-          backgroundColor: Color(0xFF7165D6),
+          backgroundColor: AppColors.primary,
           leadingWidth: 30,
           title: Padding(
             padding: const EdgeInsets.only(top: 5),
@@ -90,7 +91,7 @@ class ChatScreem extends StatelessWidget {
             Spacer(),
             Padding(
               padding: EdgeInsets.only(right: 10),
-              child: Icon(Icons.send, size: 30, color: Color(0xFF7165D6),),
+              child: Icon(Icons.send, size: 30, color: AppColors.primary,),
             )
           ],
         ),

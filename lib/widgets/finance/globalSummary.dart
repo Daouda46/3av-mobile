@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -26,7 +27,7 @@ class GlobalSummary extends StatelessWidget {
                 'Total emprunts',
                 '${NumberFormat('#,##0').format(remboursementList.first.cumulMontantTotal)} FCFA',
                 Icons.credit_card,
-                Colors.deepPurple,
+                AppColors.primaryDeep,
               ),
               _buildStatItem(
                 'Total remboursés',
@@ -103,7 +104,7 @@ Widget _buildStatItem(String label, String value, IconData icon, Color color) {
   );
 }
 
-Color _getMutualColor() => Colors.purple;
+Color _getMutualColor() => AppColors.primary;
 IconData _getMutualIcon() => Icons.credit_card;
 
 final Map<String, List<Loan>> loansByMutual = {

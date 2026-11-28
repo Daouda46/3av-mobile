@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -253,7 +254,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF8FAFC),
+      backgroundColor: isDark ? const Color(0xFF0A0A0A) : AppColors.background,
       appBar: _buildAppBar(isDark),
       body: Stack(
         children: [
@@ -282,7 +283,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
         children: [
           Text(
             'Mes Prestations',
-            style: GoogleFonts.inter(
+            style: GoogleFonts.plusJakartaSans(
               fontSize: 18,
               fontWeight: FontWeight.w700,
               color: Colors.white,
@@ -293,7 +294,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
             final count = _financeController.listePrestation.length;
             return Text(
               '$count demande${count > 1 ? 's' : ''}',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
                 color: Colors.white.withOpacity(0.7),
@@ -304,8 +305,13 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
       ),
       centerTitle: false,
       elevation: 0,
-      backgroundColor: const Color(0xFF6C63FF),
+      backgroundColor: Colors.transparent,
       foregroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      toolbarHeight: AppBarStyle.toolbarHeight,
+      systemOverlayStyle: AppBarStyle.overlay,
+      shape: AppBarStyle.shape,
+      flexibleSpace: AppBarStyle.background,
       actions: [
         Container(
           margin: const EdgeInsets.only(right: 8),
@@ -330,7 +336,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
   Widget _buildContent(bool isDark) {
     return RefreshIndicator(
       onRefresh: _loadData,
-      color: const Color(0xFF6C63FF),
+      color: AppColors.primary,
       backgroundColor: isDark ? const Color(0xFF1A1A1A) : Colors.white,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -378,7 +384,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
           BoxShadow(
             color: isDark 
               ? Colors.black.withOpacity(0.3) 
-              : const Color(0xFF6C63FF).withOpacity(0.06),
+              : AppColors.primary.withOpacity(0.06),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -425,10 +431,10 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                         children: [
                           Text(
                             prestation.libelle,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: isDark ? Colors.white : const Color(0xFF1E293B),
+                              color: isDark ? Colors.white : AppColors.ink,
                               letterSpacing: -0.3,
                             ),
                             maxLines: 1,
@@ -437,7 +443,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                           const SizedBox(height: 2),
                           Text(
                             formattedDate,
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11,
                               fontWeight: FontWeight.w500,
                               color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -467,7 +473,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                           const SizedBox(width: 4),
                           Text(
                             statusInfo['label'],
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               color: statusInfo['color'],
@@ -491,10 +497,10 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                     const SizedBox(width: 4),
                     Text(
                     '${NumberFormat('#,##0').format(prestation.montant)} FCFA',
-                      style: GoogleFonts.inter(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : const Color(0xFF1E293B),
+                        color: isDark ? Colors.white : AppColors.ink,
                       ),
                     ),
                     const Spacer(),
@@ -505,10 +511,10 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                           decoration: BoxDecoration(
-                            color: const Color(0xFF6C63FF).withOpacity(0.08),
+                            color: AppColors.primary.withOpacity(0.08),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: const Color(0xFF6C63FF).withOpacity(0.15),
+                              color: AppColors.primary.withOpacity(0.15),
                             ),
                           ),
                           child: Row(
@@ -517,15 +523,15 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                               Icon(
                                 Icons.attach_file_rounded,
                                 size: 16,
-                                color: const Color(0xFF6C63FF),
+                                color: AppColors.primary,
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 'Pièce jointe',
-                                style: GoogleFonts.inter(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF6C63FF),
+                                  color: AppColors.primary,
                                 ),
                               ),
                             ],
@@ -604,15 +610,15 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                                 children: [
                                   Text(
                                     prestation.libelle,
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 18,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF1E293B),
+                                      color: AppColors.ink,
                                     ),
                                   ),
                                   Text(
                                     'Demande du ${DateFormat('dd/MM/yyyy').format(prestation.datePrestation!)}',
-                                    style: GoogleFonts.inter(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13,
                                       color: Colors.grey.shade500,
                                     ),
@@ -647,7 +653,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                                   children: [
                                     Text(
                                       'Statut actuel',
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
                                         color: Colors.grey.shade500,
@@ -655,7 +661,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                                     ),
                                     Text(
                                       statusInfo['label'],
-                                      style: GoogleFonts.inter(
+                                      style: GoogleFonts.plusJakartaSans(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
                                         color: statusInfo['color'],
@@ -692,19 +698,19 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                             leading: Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFF6C63FF).withOpacity(0.1),
+                                color: AppColors.primary.withOpacity(0.1),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
                                 Icons.attach_file_rounded,
-                                color: Color(0xFF6C63FF),
+                                color: AppColors.primary,
                               ),
                             ),
                             title: Text(
                               'Pièce jointe',
-                              style: GoogleFonts.inter(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF1E293B),
+                                color: AppColors.ink,
                               ),
                             ),
                             trailing: const Icon(
@@ -749,7 +755,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
               children: [
                 Text(
                   label,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                     color: Colors.grey.shade500,
@@ -757,10 +763,10 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                 ),
                 Text(
                   value,
-                  style: GoogleFonts.inter(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1E293B),
+                    color: AppColors.ink,
                   ),
                 ),
               ],
@@ -807,12 +813,12 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                       Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF6C63FF).withOpacity(0.1),
+                          color: AppColors.primary.withOpacity(0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.add_rounded,
-                          color: Color(0xFF6C63FF),
+                          color: AppColors.primary,
                           size: 24,
                         ),
                       ),
@@ -820,10 +826,10 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                       Expanded(
                         child: Text(
                           'Nouvelle demande',
-                          style: GoogleFonts.inter(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 20,
                             fontWeight: FontWeight.w700,
-                            color: isDark ? Colors.white : const Color(0xFF1E293B),
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       ),
@@ -853,8 +859,8 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                         value: type,
                         child: Text(
                           type.libelle,
-                          style: GoogleFonts.inter(
-                            color: isDark ? Colors.white : const Color(0xFF1E293B),
+                          style: GoogleFonts.plusJakartaSans(
+                            color: isDark ? Colors.white : AppColors.ink,
                           ),
                         ),
                       );
@@ -862,7 +868,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                     onChanged: (value) => setState(() => _selectedType = value),
                     decoration: InputDecoration(
                       labelText: 'Type de prestation',
-                      labelStyle: GoogleFonts.inter(
+                      labelStyle: GoogleFonts.plusJakartaSans(
                         color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                       ),
                       border: OutlineInputBorder(
@@ -892,12 +898,12 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                   TextFormField(
                     controller: _descriptionController,
                     maxLines: 3,
-                    style: GoogleFonts.inter(
-                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                     decoration: InputDecoration(
                       labelText: 'Description',
-                      labelStyle: GoogleFonts.inter(
+                      labelStyle: GoogleFonts.plusJakartaSans(
                         color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                       ),
                       border: OutlineInputBorder(
@@ -940,10 +946,10 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                       ),
                       title: Text(
                         _selectedFileName ?? 'Joindre un fichier (PDF, JPG, PNG)',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           color: _selectedFileName != null
-                            ? isDark ? Colors.white : const Color(0xFF1E293B)
+                            ? isDark ? Colors.white : AppColors.ink
                             : isDark ? Colors.grey.shade500 : Colors.grey.shade500,
                         ),
                       ),
@@ -974,8 +980,8 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                             _descriptionController.clear();
                           }),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF6C63FF),
-                            side: const BorderSide(color: Color(0xFF6C63FF)),
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -983,7 +989,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                           ),
                           child: Text(
                             'Annuler',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -994,7 +1000,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                         child: ElevatedButton(
                           onPressed: _submitForm,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF6C63FF),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -1004,7 +1010,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
                           ),
                           child: Text(
                             'Envoyer',
-                            style: GoogleFonts.inter(
+                            style: GoogleFonts.plusJakartaSans(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -1033,7 +1039,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF1F5F9),
+                color: isDark ? const Color(0xFF1A1A1A) : AppColors.fill,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -1045,16 +1051,16 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
             const SizedBox(height: 20),
             Text(
               'Aucune prestation',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: isDark ? Colors.grey.shade300 : const Color(0xFF1E293B),
+                color: isDark ? Colors.grey.shade300 : AppColors.ink,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Commencez par créer votre première demande',
-              style: GoogleFonts.inter(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 14,
                 color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
               ),
@@ -1063,7 +1069,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
             ElevatedButton.icon(
               onPressed: () => setState(() => _showForm = true),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6C63FF),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -1073,7 +1079,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
               icon: const Icon(Icons.add_rounded),
               label: Text(
                 'Nouvelle demande',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -1177,15 +1183,15 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
             mainAxisSize: MainAxisSize.min,
             children: [
               const CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF6C63FF)),
+                valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
               ),
               const SizedBox(height: 12),
               Text(
                 'Envoi en cours...',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF1E293B),
+                  color: AppColors.ink,
                 ),
               ),
             ],

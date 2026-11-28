@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:sizer/sizer.dart';
 
 import 'services/api_services.dart';
+import 'theme/app_theme.dart';
 import 'sreems/auth_screem.dart';
 import 'widgets/navbar_roots.dart';
 
@@ -32,6 +33,9 @@ class _MyAppState extends State<MyApp> {
     return GetMaterialApp(
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
+      title: '3AV',
+      theme: AppTheme.light,
+      themeMode: ThemeMode.light,
       home: Sizer(
         builder: (context, orientation, deviceType) {
           return token == null ? AuthScreen() : NavBarRoots();

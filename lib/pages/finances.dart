@@ -7,9 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:file_picker/file_picker.dart';
 import '../controllers/finance_controller.dart';
-import '../model/mode_paiement.dart';
 import '../widgets/finance/globalSummary.dart';
 import '../widgets/finance/loanRepayement.dart';
+import '../widgets/ui/ui.dart';
 
 class MemberLoansScreen extends StatefulWidget {
   const MemberLoansScreen({super.key});
@@ -43,113 +43,159 @@ class _MemberLoansScreenState extends State<MemberLoansScreen>
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    
+
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF8FAFC),
-      appBar: _buildAppBar(isDark),
-      body: _buildBody(isDark),
+      backgroundColor: AppColors.background,
+      floatingActionButton: Padding(
+        padding: EdgeInsets.zero,
+        child: FloatingActionButton.extended(
+          onPressed: _showLoanFormModal,
+          backgroundColor: AppColors.accent,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          icon: const Icon(Icons.add_rounded),
+          label: Text('Nouvelle demande', style: AppTheme.font(size: 14, weight: FontWeight.w700, color: Colors.white)),
+        ),
+      ),
+      body: NestedScrollView(
+        headerSliverBuilder: (context, _) => [
+          SliverToBoxAdapter(child: _buildHeader()),
+          SliverPersistentHeader(pinned: true, delegate: _FinanceTabsDelegate(_buildTabs())),
+        ],
+        body: TabBarView(
+          controller: _tabController,
+          children: [
+            _buildLoansTab(isDark),
+            _buildRepaymentsTab(isDark),
+            _buildStatsTab(isDark),
+          ],
+        ),
+      ),
     );
   }
 
-  // ===== APP BAR =====
-  PreferredSizeWidget _buildAppBar(bool isDark) {
-    return AppBar(
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Mes Finances',
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-              letterSpacing: -0.5,
-            ),
-          ),
-          Obx(() {
-            final count = _financeController.listePret.length;
-            return Text(
-              '$count prêt${count > 1 ? 's' : ''} en cours',
-              style: GoogleFonts.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w500,
-                color: Colors.white.withOpacity(0.7),
-              ),
-            );
-          }),
-        ],
-      ),
-      centerTitle: false,
-      elevation: 0,
-      backgroundColor: const Color(0xFF6C63FF),
-      foregroundColor: Colors.white,
-      bottom: PreferredSize(
-        preferredSize: const Size.fromHeight(48),
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: TabBar(
-            controller: _tabController,
-            indicator: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            indicatorSize: TabBarIndicatorSize.tab,
-            labelColor: const Color(0xFF6C63FF),
-            unselectedLabelColor: Colors.white.withOpacity(0.7),
-            labelStyle: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-            unselectedLabelStyle: GoogleFonts.inter(
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-            onTap: (index) {
-              if (index == 0) {
-                _showLoanFormModal();
-              }
+  // ===== EN-TÊTE + SYNTHÈSE =====
+  Widget _buildHeader() {
+    final fmt = NumberFormat('#,##0', 'fr_FR');
+    return Obx(() {
+      final prets = _financeController.listePret;
+      final total = prets.fold<int>(0, (s, p) => s + p.montantTotal);
+      final rembourse = _financeController.remboursements
+          .fold<double>(0, (s, r) => s + (r.montantRembourse ?? 0));
+      final progress = total == 0 ? 0.0 : (rembourse / total).clamp(0.0, 1.0);
+
+      return GradientHeader(
+        eyebrow: 'Mon espace financier',
+        title: 'Mes Finances',
+        subtitle: '${prets.length} prêt${prets.length > 1 ? 's' : ''} enregistré${prets.length > 1 ? 's' : ''}',
+        actions: [
+          HeaderIconButton(
+            icon: Icons.refresh_rounded,
+            tooltip: 'Actualiser',
+            onTap: () {
+              _financeController.getListePret();
+              _financeController.getListeRemboursement();
             },
-            tabs: const [
-              Tab(
-                icon: Icon(Icons.list_alt_rounded, size: 18),
-                text: 'Demandes',
+          ),
+        ],
+        bottom: Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white.withOpacity(0.18)),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Total à rembourser', style: AppTheme.font(size: 13, color: Colors.white.withOpacity(0.75))),
+              const SizedBox(height: 4),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        fmt.format(total),
+                        style: AppTheme.font(size: 30, weight: FontWeight.w800, color: Colors.white, letterSpacing: -1),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 5),
+                    child: Text('FCFA', style: AppTheme.font(size: 13, weight: FontWeight.w700, color: AppColors.accent)),
+                  ),
+                ],
               ),
-              Tab(
-                icon: Icon(Icons.payment_rounded, size: 18),
-                text: 'Paiements',
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: progress),
+                  duration: const Duration(milliseconds: 900),
+                  curve: Curves.easeOutCubic,
+                  builder: (_, v, __) => LinearProgressIndicator(
+                    value: v,
+                    minHeight: 8,
+                    backgroundColor: Colors.white.withOpacity(0.18),
+                    valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                  ),
+                ),
               ),
-              Tab(
-                icon: Icon(Icons.analytics_rounded, size: 18),
-                text: 'Stats',
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Remboursé : ${fmt.format(rembourse)} FCFA',
+                      style: AppTheme.font(size: 12, weight: FontWeight.w600, color: Colors.white.withOpacity(0.85)),
+                    ),
+                  ),
+                  Text(
+                    '${(progress * 100).round()} %',
+                    style: AppTheme.font(size: 12, weight: FontWeight.w800, color: Colors.white),
+                  ),
+                ],
               ),
             ],
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 
-  // ===== BODY =====
-  Widget _buildBody(bool isDark) {
+  Widget _buildTabs() {
     return Container(
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF0A0A0A) : const Color(0xFFF8FAFC),
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(24),
-          topRight: Radius.circular(24),
+      color: AppColors.background,
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 10),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.border),
         ),
-      ),
-      child: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildLoansTab(isDark),
-          _buildRepaymentsTab(isDark),
-          _buildStatsTab(isDark),
-        ],
+        child: TabBar(
+          controller: _tabController,
+          indicator: BoxDecoration(
+            gradient: AppColors.primaryGradient,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          indicatorSize: TabBarIndicatorSize.tab,
+          labelColor: Colors.white,
+          unselectedLabelColor: AppColors.body,
+          labelStyle: AppTheme.font(size: 13, weight: FontWeight.w700),
+          unselectedLabelStyle: AppTheme.font(size: 13, weight: FontWeight.w600),
+          splashBorderRadius: BorderRadius.circular(12),
+          tabs: const [
+            Tab(height: 40, text: 'Mes prêts'),
+            Tab(height: 40, text: 'Paiements'),
+            Tab(height: 40, text: 'Synthèse'),
+          ],
+        ),
       ),
     );
   }
@@ -167,7 +213,7 @@ class _MemberLoansScreenState extends State<MemberLoansScreen>
 
       return RefreshIndicator(
         onRefresh: _financeController.getListePret,
-        color: const Color(0xFF6C63FF),
+        color: AppColors.primary,
         backgroundColor: isDark ? const Color(0xFF1A1A1A) : Colors.white,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -204,195 +250,56 @@ class _MemberLoansScreenState extends State<MemberLoansScreen>
 
   // ===== EMPTY STATES =====
   Widget _buildEmptyState(bool isDark) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1A1A1A) : const Color(0xFFF1F5F9),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.money_off_rounded,
-              size: 50,
-              color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            "Aucun prêt enregistré",
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: isDark ? Colors.grey.shade300 : const Color(0xFF1E293B),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "Cliquez sur l'onglet Demandes pour faire une demande",
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: () {
-              _tabController.animateTo(0);
-              _showLoanFormModal();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6C63FF),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-            icon: const Icon(Icons.add_rounded),
-            label: Text(
-              'Nouvelle demande',
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 90),
+      children: [
+        EmptyState(
+          icon: Icons.account_balance_wallet_rounded,
+          title: 'Aucun prêt pour le moment',
+          message: 'Besoin d\'un coup de pouce ? Faites votre demande en quelques secondes.',
+          actionLabel: 'Nouvelle demande',
+          actionIcon: Icons.add_rounded,
+          onAction: _showLoanFormModal,
+        ),
+      ],
     );
   }
 
   Widget _buildEmptyRepaymentsState(bool isDark) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.payment_rounded,
-            size: 60,
-            color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            "Aucun remboursement",
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: isDark ? Colors.grey.shade300 : const Color(0xFF1E293B),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "Aucun remboursement effectué pour le moment",
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
-            ),
-          ),
-        ],
-      ),
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 90),
+      children: const [
+        EmptyState(
+          icon: Icons.receipt_long_rounded,
+          title: 'Aucun remboursement',
+          message: 'Vos paiements apparaîtront ici dès le premier remboursement.',
+          color: AppColors.success,
+        ),
+      ],
     );
   }
 
   Widget _buildEmptyStatsState(bool isDark) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.analytics_rounded,
-            size: 60,
-            color: isDark ? Colors.grey.shade600 : Colors.grey.shade400,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            "Aucune statistique",
-            style: GoogleFonts.inter(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: isDark ? Colors.grey.shade300 : const Color(0xFF1E293B),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            "Aucune statistique disponible pour le moment",
-            style: GoogleFonts.inter(
-              fontSize: 14,
-              color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
-            ),
-          ),
-        ],
-      ),
+    return ListView(
+      padding: const EdgeInsets.only(bottom: 90),
+      children: const [
+        EmptyState(
+          icon: Icons.insights_rounded,
+          title: 'Pas encore de statistiques',
+          message: 'La synthèse de vos remboursements sera disponible ici.',
+          color: AppColors.accent,
+        ),
+      ],
     );
   }
 
-  // ===== SHIMMER LOADING =====
-  Widget _buildShimmerLoading() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    
-    return ListView.builder(
-      padding: const EdgeInsets.all(16),
-      itemCount: 3,
-      itemBuilder: (context, index) => Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        height: 100,
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1A1A1A) : Colors.grey.shade200,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade300,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Container(
-                      width: 120,
-                      height: 14,
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Container(
-                      width: 80,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade300,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  Widget _buildShimmerLoading() => const SkeletonList(count: 3, itemHeight: 96);
 
   // ===== SHOW LOAN FORM =====
   void _showLoanFormModal() {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       shape: const RoundedRectangleBorder(
@@ -489,13 +396,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
         });
       }
     } catch (e) {
-      Get.snackbar(
-        'Erreur',
-        'Impossible de sélectionner le fichier',
-        backgroundColor: Colors.red.shade400,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.TOP,
-      );
+      AppFeedback.error('Impossible de sélectionner le fichier');
     }
   }
 
@@ -503,13 +404,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
     if (!_formKey.currentState!.validate()) return;
 
     if (_selectedFile == null) {
-      Get.snackbar(
-        "Erreur",
-        "Veuillez joindre votre relevé de solde",
-        backgroundColor: Colors.red.shade400,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.TOP,
-      );
+      AppFeedback.error('Veuillez joindre votre relevé de solde');
       return;
     }
 
@@ -533,30 +428,12 @@ class _LoanFormModalState extends State<_LoanFormModal> {
         Navigator.pop(context);
         await _financeController.getListePret();
         _clearForm();
-        Get.snackbar(
-          '✅ Succès',
-          'Demande de prêt envoyée avec succès!',
-          backgroundColor: Colors.green.shade400,
-          colorText: Colors.white,
-          snackPosition: SnackPosition.TOP,
-        );
+        AppFeedback.success('Votre demande de prêt a bien été envoyée.');
       } else {
-        Get.snackbar(
-          '❌ Erreur',
-          'Échec de l\'enregistrement',
-          backgroundColor: Colors.red.shade400,
-          colorText: Colors.white,
-          snackPosition: SnackPosition.TOP,
-        );
+        AppFeedback.error("Échec de l'enregistrement de la demande.");
       }
     } catch (e) {
-      Get.snackbar(
-        '❌ Erreur',
-        'Erreur: ${e.toString()}',
-        backgroundColor: Colors.red.shade400,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.TOP,
-      );
+      AppFeedback.error('Erreur : ${e.toString()}');
     } finally {
       if (mounted) {
         setState(() => _isSubmitting = false);
@@ -616,12 +493,12 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF6C63FF).withOpacity(0.1),
+                        color: AppColors.primary.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
                         Icons.attach_money_rounded,
-                        color: Color(0xFF6C63FF),
+                        color: AppColors.primary,
                         size: 24,
                       ),
                     ),
@@ -629,10 +506,10 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                     Expanded(
                       child: Text(
                         "Nouvelle demande de prêt",
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: isDark ? Colors.white : const Color(0xFF1E293B),
+                          color: isDark ? Colors.white : AppColors.ink,
                           letterSpacing: -0.5,
                         ),
                       ),
@@ -688,7 +565,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
   Widget _buildMaxAmountField(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.fill,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200,
@@ -710,7 +587,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                 children: [
                   Text(
                     'Montant maximum',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -718,10 +595,10 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                   ),
                   Text(
                     NumberFormat('#,##0').format(_maxLoanAmount),
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                 ],
@@ -738,7 +615,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
               ),
               child: Text(
                 'FCFA',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: Colors.orange.shade600,
@@ -755,14 +632,14 @@ class _LoanFormModalState extends State<_LoanFormModal> {
     return TextFormField(
       controller: _montantController,
       keyboardType: TextInputType.number,
-      style: GoogleFonts.inter(
+      style: GoogleFonts.plusJakartaSans(
         fontSize: 16,
         fontWeight: FontWeight.w600,
-        color: isDark ? Colors.white : const Color(0xFF1E293B),
+        color: isDark ? Colors.white : AppColors.ink,
       ),
       decoration: InputDecoration(
         labelText: 'Montant à emprunter (FCFA)',
-        labelStyle: GoogleFonts.inter(
+        labelStyle: GoogleFonts.plusJakartaSans(
           color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
         ),
         prefixIcon: const Icon(Icons.attach_money_rounded),
@@ -782,7 +659,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: Color(0xFF6C63FF),
+            color: AppColors.primary,
             width: 2,
           ),
         ),
@@ -809,7 +686,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
   Widget _buildInterestField(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.fill,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200,
@@ -822,7 +699,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
             Icon(
               Icons.trending_up_rounded,
               size: 20,
-              color: const Color(0xFF6C63FF),
+              color: AppColors.primary,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -831,7 +708,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                 children: [
                   Text(
                     "Taux d'intérêt (7%)",
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -841,10 +718,10 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                     _calculatedInterest > 0
                         ? NumberFormat('#,##0').format(_calculatedInterest)
                         : '0',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                 ],
@@ -853,15 +730,15 @@ class _LoanFormModalState extends State<_LoanFormModal> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFF6C63FF).withOpacity(0.1),
+                color: AppColors.primary.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 'FCFA',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF6C63FF),
+                  color: AppColors.primary,
                 ),
               ),
             ),
@@ -879,10 +756,10 @@ class _LoanFormModalState extends State<_LoanFormModal> {
       children: [
         Text(
           'Nombre de trimestres',
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : const Color(0xFF1E293B),
+            color: isDark ? Colors.white : AppColors.ink,
           ),
         ),
         const SizedBox(height: 8),
@@ -902,12 +779,12 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF6C63FF)
+                        ? AppColors.primary
                         : (isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade100),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFF6C63FF)
+                          ? AppColors.primary
                           : (isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200),
                       width: isSelected ? 2 : 1,
                     ),
@@ -916,7 +793,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                     children: [
                       Text(
                         '$value',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                           color: isSelected ? Colors.white : (isDark ? Colors.grey.shade400 : Colors.grey.shade600),
@@ -924,7 +801,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                       ),
                       Text(
                         'Trimestre${value > 1 ? 's' : ''}',
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 10,
                           fontWeight: FontWeight.w500,
                           color: isSelected 
@@ -946,7 +823,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
   Widget _buildAmountPerTermField(bool isDark) {
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
+        color: isDark ? const Color(0xFF2A2A2A) : AppColors.fill,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200,
@@ -968,7 +845,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                 children: [
                   Text(
                     'Remboursement par trimestre',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: isDark ? Colors.grey.shade500 : Colors.grey.shade500,
@@ -978,10 +855,10 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                     _amountPerTerm > 0
                         ? NumberFormat('#,##0').format(_amountPerTerm)
                         : '0',
-                    style: GoogleFonts.inter(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: isDark ? Colors.white : const Color(0xFF1E293B),
+                      color: isDark ? Colors.white : AppColors.ink,
                     ),
                   ),
                 ],
@@ -995,7 +872,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
               ),
               child: Text(
                 'FCFA',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   color: Colors.green.shade600,
@@ -1020,10 +897,10 @@ class _LoanFormModalState extends State<_LoanFormModal> {
       children: [
         Text(
           "Mode de paiement",
-          style: GoogleFonts.inter(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white : const Color(0xFF1E293B),
+            color: isDark ? Colors.white : AppColors.ink,
           ),
         ),
         const SizedBox(height: 8),
@@ -1048,12 +925,12 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? const Color(0xFF6C63FF).withOpacity(0.1)
+                        ? AppColors.primary.withOpacity(0.1)
                         : (isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade100),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: isSelected
-                          ? const Color(0xFF6C63FF)
+                          ? AppColors.primary
                           : (isDark ? const Color(0xFF2A2A2A) : Colors.grey.shade200),
                       width: isSelected ? 2 : 1,
                     ),
@@ -1070,11 +947,11 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                       const SizedBox(width: 8),
                       Text(
                         method.label,
-                        style: GoogleFonts.inter(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: isSelected
-                              ? const Color(0xFF6C63FF)
+                              ? AppColors.primary
                               : (isDark ? Colors.grey.shade400 : Colors.grey.shade600),
                         ),
                       ),
@@ -1083,7 +960,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                         const Icon(
                           Icons.check_circle_rounded,
                           size: 16,
-                          color: Color(0xFF6C63FF),
+                          color: AppColors.primary,
                         ),
                       ],
                     ],
@@ -1102,13 +979,13 @@ class _LoanFormModalState extends State<_LoanFormModal> {
       controller: _contactController,
       enabled: _isPhoneFieldEnabled,
       keyboardType: TextInputType.phone,
-      style: GoogleFonts.inter(
-        color: isDark ? Colors.white : const Color(0xFF1E293B),
+      style: GoogleFonts.plusJakartaSans(
+        color: isDark ? Colors.white : AppColors.ink,
       ),
       decoration: InputDecoration(
         labelText: _isPhoneFieldEnabled ? 'Numéro de téléphone' : 'Mode Cash',
         hintText: _getPhoneHint(),
-        hintStyle: GoogleFonts.inter(
+        hintStyle: GoogleFonts.plusJakartaSans(
           color: isDark ? Colors.grey.shade500 : Colors.grey.shade400,
         ),
         prefixIcon: _isPhoneFieldEnabled 
@@ -1130,7 +1007,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(
-            color: Color(0xFF6C63FF),
+            color: AppColors.primary,
             width: 2,
           ),
         ),
@@ -1167,7 +1044,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF2A2A2A) : const Color(0xFFF1F5F9),
+          color: isDark ? const Color(0xFF2A2A2A) : AppColors.fill,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: _selectedFile != null
@@ -1180,7 +1057,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
           children: [
             Icon(
               _selectedFile != null ? Icons.check_circle_rounded : Icons.attach_file_rounded,
-              color: _selectedFile != null ? Colors.green.shade400 : const Color(0xFF6C63FF),
+              color: _selectedFile != null ? Colors.green.shade400 : AppColors.primary,
               size: 24,
             ),
             const SizedBox(width: 12),
@@ -1189,7 +1066,7 @@ class _LoanFormModalState extends State<_LoanFormModal> {
                 _selectedFile != null
                     ? 'Fichier sélectionné'
                     : 'Joindre votre relevé de solde',
-                style: GoogleFonts.inter(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
                   fontWeight: _selectedFile != null ? FontWeight.w600 : FontWeight.w500,
                   color: _selectedFile != null
@@ -1211,37 +1088,11 @@ class _LoanFormModalState extends State<_LoanFormModal> {
   }
 
   Widget _buildSubmitButton(bool isDark) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: _isSubmitting ? null : _submitLoan,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF6C63FF),
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          elevation: 0,
-        ),
-        child: _isSubmitting
-            ? const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
-              )
-            : Text(
-                "Soumettre la demande",
-                style: GoogleFonts.inter(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                ),
-              ),
-      ),
+    return PrimaryButton(
+      label: 'Soumettre la demande',
+      icon: Icons.send_rounded,
+      loading: _isSubmitting,
+      onPressed: _submitLoan,
     );
   }
 }
@@ -1259,4 +1110,19 @@ class PaymentMethod {
     required this.label,
     required this.image,
   });
+}
+class _FinanceTabsDelegate extends SliverPersistentHeaderDelegate {
+  final Widget child;
+  _FinanceTabsDelegate(this.child);
+
+  @override
+  double get minExtent => 72;
+  @override
+  double get maxExtent => 72;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => SizedBox.expand(child: child);
+
+  @override
+  bool shouldRebuild(covariant _FinanceTabsDelegate oldDelegate) => true;
 }

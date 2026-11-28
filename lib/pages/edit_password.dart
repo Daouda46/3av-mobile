@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -75,7 +76,7 @@ final AuthentificationController _authentificationController = Get.put(Authentif
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Colors.blue, width: 2),
+        borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
     );
   }
@@ -84,14 +85,15 @@ final AuthentificationController _authentificationController = Get.put(Authentif
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text(
-          "Changer le mot de passe",
-          style: TextStyle(color: Colors.white),
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.blue.shade700,
-        iconTheme: const IconThemeData(color: Colors.white),
-        elevation: 2,
+        title: const Text("Changer le mot de passe"),
+        titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        toolbarHeight: AppBarStyle.toolbarHeight,
+        systemOverlayStyle: AppBarStyle.overlay,
+        shape: AppBarStyle.shape,
+        flexibleSpace: AppBarStyle.background,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -153,7 +155,7 @@ final AuthentificationController _authentificationController = Get.put(Authentif
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    backgroundColor: Colors.blue.shade700,
+                    backgroundColor: AppColors.primary,
                   ),
                   onPressed: _isLoading ? null : _handleChangePassword,
                   child:

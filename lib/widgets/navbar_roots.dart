@@ -1,15 +1,12 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 import '../pages/finances.dart';
-import '../pages/profil_page.dart';
 import '../sreems/desk_screem.dart';
-import '../sreems/home_screem.dart';
-import '../sreems/messages_screem.dart';
 import '../sreems/news_screem.dart';
 import '../sreems/service_screem.dart';
 import '../sreems/setting_screem.dart';
+import 'ui/ui.dart';
 
 class NavBarRoots extends StatefulWidget {
   const NavBarRoots({super.key});
@@ -19,58 +16,37 @@ class NavBarRoots extends StatefulWidget {
 }
 
 class _NavBarRootsState extends State<NavBarRoots> {
-  late PersistentTabController _controller;
+  late final PersistentTabController _controller = PersistentTabController(initialIndex: 0);
 
-  @override
-  void initState() {
-    super.initState();
-    _controller = PersistentTabController(initialIndex: 0);
+  List<Widget> _buildScreens() => const [
+        ServiceScreem(),
+        NewsScreem(),
+        OrgChartPage(),
+        MemberLoansScreen(),
+        SettingsScreen(),
+      ];
+
+  PersistentBottomNavBarItem _item(IconData active, IconData inactive, String title) {
+    return PersistentBottomNavBarItem(
+      icon: Icon(active),
+      inactiveIcon: Icon(inactive),
+      title: title,
+      iconSize: 22,
+      contentPadding: 6,
+      activeColorPrimary: AppColors.primarySoft,
+      activeColorSecondary: AppColors.primary,
+      inactiveColorPrimary: AppColors.muted,
+      textStyle: AppTheme.font(size: 12, weight: FontWeight.w700),
+    );
   }
 
-  List<Widget> _buildScreens() {
-    return [
-      ServiceScreem(),
-      NewsScreem(),
-      OrgChartPage(),
-      MemberLoansScreen(),
-      SettingsScreen(),
-    ];
-  }
-
-  List<PersistentBottomNavBarItem> _navBarsItems() {
-    return [
-      PersistentBottomNavBarItem(
-        icon: const Icon(Icons.home),
-        title: "Accueil",
-        activeColorPrimary: const Color(0xFF7165D6),
-        inactiveColorPrimary: Colors.black,
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(CupertinoIcons.news),
-        title: "Actualité",
-        activeColorPrimary: const Color(0xFF7165D6),
-        inactiveColorPrimary: Colors.black,
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(Icons.desk),
-        title: "Bureau",
-        activeColorPrimary: const Color(0xFF7165D6),
-        inactiveColorPrimary: Colors.black,
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(Icons.trending_up),
-        title: "Finance",
-        activeColorPrimary: const Color(0xFF7165D6),
-        inactiveColorPrimary: Colors.black,
-      ),
-      PersistentBottomNavBarItem(
-        icon: const Icon(Icons.settings),
-        title: "Paramètres",
-        activeColorPrimary: const Color(0xFF7165D6),
-        inactiveColorPrimary: Colors.black,
-      ),
-    ];
-  }
+  List<PersistentBottomNavBarItem> _navBarsItems() => [
+        _item(Icons.home_rounded, Icons.home_outlined, 'Accueil'),
+        _item(Icons.newspaper_rounded, Icons.newspaper_outlined, 'Actualités'),
+        _item(Icons.groups_rounded, Icons.groups_outlined, 'Bureau'),
+        _item(Icons.account_balance_wallet_rounded, Icons.account_balance_wallet_outlined, 'Finances'),
+        _item(Icons.person_rounded, Icons.person_outline_rounded, 'Compte'),
+      ];
 
   @override
   Widget build(BuildContext context) {
@@ -79,17 +55,37 @@ class _NavBarRootsState extends State<NavBarRoots> {
       controller: _controller,
       screens: _buildScreens(),
       items: _navBarsItems(),
-      navBarStyle: NavBarStyle.style6,
+      navBarStyle: NavBarStyle.style7,
       confineToSafeArea: true,
-       navBarHeight: 40,  
+      navBarHeight: 72,
+      margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+      padding: const EdgeInsets.symmetric(horizontal: 8),
       backgroundColor: Colors.white,
       handleAndroidBackButtonPress: true,
       resizeToAvoidBottomInset: true,
       stateManagement: true,
       hideNavigationBarWhenKeyboardAppears: true,
+      animationSettings: const NavBarAnimationSettings(
+        navBarItemAnimation: ItemAnimationSettings(
+          duration: Duration(milliseconds: 350),
+          curve: Curves.easeOutCubic,
+        ),
+        screenTransitionAnimation: ScreenTransitionAnimationSettings(
+          animateTabTransition: true,
+          duration: Duration(milliseconds: 250),
+          screenTransitionAnimationType: ScreenTransitionAnimationType.fadeIn,
+        ),
+      ),
       decoration: NavBarDecoration(
-        borderRadius: BorderRadius.circular(10.0),
-        colorBehindNavBar: Colors.white,
+        borderRadius: BorderRadius.circular(26),
+        colorBehindNavBar: AppColors.background,
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDeep.withOpacity(0.12),
+            blurRadius: 30,
+            offset: const Offset(0, 10),
+          ),
+        ],
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:catalogue_3av/model/Remboursement.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -18,7 +19,7 @@ class LoanRepaymentScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text("Détails du remboursement", 
         style: TextStyle(color: Colors.white),textAlign: TextAlign.center,),
-        backgroundColor: Colors.purple,
+        backgroundColor: AppColors.primary,
          automaticallyImplyLeading: false,
       ),
       body: ListView(
@@ -28,13 +29,13 @@ class LoanRepaymentScreen extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: Colors.purple.withOpacity(0.1),
+              color: AppColors.primary.withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
               children: [
                 _buildSummaryRow("Montant total", 
-                  remboursementList.first.cumulMontantTotal ?? 0, Colors.purple),
+                  remboursementList.first.cumulMontantTotal ?? 0, AppColors.primary),
                 const Divider(),
                 _buildSummaryRow("Remboursé", totalRepaid, Colors.green),
                 const Divider(),

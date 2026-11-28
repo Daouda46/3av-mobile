@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class CustomButton extends StatelessWidget {
@@ -12,14 +13,14 @@ class CustomButton extends StatelessWidget {
       height: 55,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF4A15F4), Color(0xFF6B1A6B)],
+          colors: [AppColors.primary, AppColors.primary],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: Color(0xFF4A154B).withOpacity(0.3),
+            color: AppColors.primaryDark.withOpacity(0.3),
             blurRadius: 20,
             offset: Offset(0, 10),
           ),

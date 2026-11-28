@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'dart:io';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -225,7 +226,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     final bool isTablet = MediaQuery.of(context).size.shortestSide >= 600;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Modifier mon profil')),
+      appBar: AppBar(
+        title: const Text('Modifier mon profil'),
+        titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        toolbarHeight: AppBarStyle.toolbarHeight,
+        systemOverlayStyle: AppBarStyle.overlay,
+        shape: AppBarStyle.shape,
+        flexibleSpace: AppBarStyle.background,
+      ),
       body: Stack(
         children: [
           SingleChildScrollView(

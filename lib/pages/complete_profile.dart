@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'package:catalogue_3av/controllers/auth_controller.dart';
 import 'package:catalogue_3av/controllers/finance_controller.dart';
 import 'package:catalogue_3av/widgets/navbar_roots.dart';
@@ -98,14 +99,15 @@ class _CompleteProfilState extends State<CompleteProfil> {
       // ========================================================
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
-        foregroundColor: const Color(0xFF263238),
-        centerTitle: true,
-
-        title: const Text(
-          "Compléter mon profil",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-        ),
+backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        toolbarHeight: AppBarStyle.toolbarHeight,
+        systemOverlayStyle: AppBarStyle.overlay,
+        shape: AppBarStyle.shape,
+        flexibleSpace: AppBarStyle.background,
+        title: const Text("Compléter mon profil"),
+        titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
       ),
 
       // ========================================================
@@ -406,7 +408,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
               borderRadius: BorderRadius.circular(16),
             ),
 
-            child: const Icon(Icons.person, size: 32, color: Color(0xFF43A047)),
+            child: const Icon(Icons.person, size: 32, color: AppColors.success),
           ),
 
           const SizedBox(width: 15),
@@ -456,7 +458,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
   Widget _buildSectionTitle({required IconData icon, required String title}) {
     return Row(
       children: [
-        Icon(icon, size: 20, color: const Color(0xFF43A047)),
+        Icon(icon, size: 20, color: AppColors.success),
 
         const SizedBox(width: 8),
 
@@ -535,7 +537,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
           borderRadius: BorderRadius.circular(14),
 
           border: Border.all(
-            color: selected ? const Color(0xFF43A047) : Colors.grey.shade300,
+            color: selected ? AppColors.success : Colors.grey.shade300,
 
             width: selected ? 1.5 : 1,
           ),
@@ -556,7 +558,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
               icon,
               size: 21,
 
-              color: selected ? const Color(0xFF43A047) : Colors.grey.shade600,
+              color: selected ? AppColors.success : Colors.grey.shade600,
             ),
 
             const SizedBox(width: 7),
@@ -583,7 +585,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
 
               size: 19,
 
-              color: selected ? const Color(0xFF43A047) : Colors.grey.shade400,
+              color: selected ? AppColors.success : Colors.grey.shade400,
             ),
           ],
         ),
@@ -618,7 +620,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
       decoration: InputDecoration(
         labelText: label,
 
-        prefixIcon: Icon(icon, color: const Color(0xFF43A047)),
+        prefixIcon: Icon(icon, color: AppColors.success),
 
         filled: true,
         fillColor: Colors.white,
@@ -640,7 +642,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF43A047), width: 1.5),
+          borderSide: const BorderSide(color: AppColors.success, width: 1.5),
         ),
       ),
 
@@ -673,7 +675,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
         labelText: "Numéro de téléphone",
         hintText: " 0700000000/0506465847",
 
-        prefixIcon: const Icon(Icons.phone_outlined, color: Color(0xFF43A047)),
+        prefixIcon: const Icon(Icons.phone_outlined, color: AppColors.success),
 
         filled: true,
         fillColor: Colors.white,
@@ -695,7 +697,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(0xFF43A047), width: 1.5),
+          borderSide: const BorderSide(color: AppColors.success, width: 1.5),
         ),
       ),
     );
@@ -714,7 +716,7 @@ class _CompleteProfilState extends State<CompleteProfil> {
         onPressed: enregistrerProfil,
 
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF43A047),
+          backgroundColor: AppColors.success,
           foregroundColor: Colors.white,
 
           elevation: 0,

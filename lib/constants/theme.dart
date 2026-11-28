@@ -13,7 +13,7 @@ class CustomTheme {
       appBarTheme: AppBarTheme(
         toolbarHeight: isTablet ? 9.h : 7.h,
         backgroundColor: kPrimaryColor,
-        titleTextStyle: GoogleFonts.poppins(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           fontSize: isTablet ? 12.sp : 13.sp,
           fontWeight: FontWeight.w500,
           letterSpacing: 2.0,
@@ -78,12 +78,12 @@ class CustomTheme {
         fontSize: isTablet ? 14.sp : 17.sp,
         fontWeight: FontWeight.w700,
       ),
-      titleSmall: GoogleFonts.poppins(
+      titleSmall: GoogleFonts.plusJakartaSans(
         color: kTextWhiteColor,
         fontSize: isTablet ? 12.sp : 13.sp,
         fontWeight: FontWeight.w200,
       ),
-      bodySmall: GoogleFonts.poppins(
+      bodySmall: GoogleFonts.plusJakartaSans(
         color: kTextLightColor,
         fontSize: isTablet ? 5.sp : 7.sp,
         fontWeight: FontWeight.w300,

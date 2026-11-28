@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import 'chat_screem.dart';
@@ -63,7 +64,7 @@ class MessageScreem extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(Icons.search, color: Color(0xFF7165D6)),
+                    Icon(Icons.search, color: AppColors.primary),
                   ],
                 ),
               ),

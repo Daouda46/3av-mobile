@@ -105,13 +105,14 @@ class AuthentificationController extends GetxController {
       user.value = User.fromJson(userData);
 
       // Vérification de la première connexion
-      if (user.value!.first_connexion == 0) {
-        // Première connexion : compléter le profil
-        Get.offAll(() => CompleteProfil());
-      } else {
-        // Profil déjà complété
-        Get.offAll(() => NavBarRoots());
-      }
+      // if (user.value!.first_connexion == 0) {
+      //   // Première connexion : compléter le profil
+      //   Get.offAll(() => CompleteProfil());
+      // } else {
+      //   // Profil déjà complété
+      //   Get.offAll(() => NavBarRoots());
+      // }
+      Get.offAll(() => NavBarRoots());
     } else {
       Get.snackbar(
         "Connexion",

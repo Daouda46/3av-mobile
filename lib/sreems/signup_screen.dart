@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:animate_do/animate_do.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -75,8 +76,8 @@ class _SignupScreenState extends State<SignupScreen> {
                             icon: CupertinoIcons.mail,
                             hint: 'Email',
                             gradientColors: [
-                              Color(0xFF4A154B),
-                              Color(0xFF6B1A6B),
+                              AppColors.primaryDark,
+                              AppColors.primary,
                             ], controller: _emailController,
                           ),
                           SizedBox(height: 20),
@@ -84,8 +85,8 @@ class _SignupScreenState extends State<SignupScreen> {
                             icon: CupertinoIcons.person,
                             hint: 'Nom de famille',
                             gradientColors: [
-                              Color(0xFF4A154B),
-                              Color(0xFF6B1A6B),
+                              AppColors.primaryDark,
+                              AppColors.primary,
                             ], controller: _emailController,
                           ),
                           SizedBox(height: 20),
@@ -93,8 +94,8 @@ class _SignupScreenState extends State<SignupScreen> {
                             icon: CupertinoIcons.person,
                             hint: 'Prénom',
                             gradientColors: [
-                              Color(0xFF4A154B),
-                              Color(0xFF6B1A6B),
+                              AppColors.primaryDark,
+                              AppColors.primary,
                             ], controller: _emailController,
                           ),
                           SizedBox(height: 20),
@@ -103,8 +104,8 @@ class _SignupScreenState extends State<SignupScreen> {
                             hint: 'Mot de passe',
                             isPassword: true,
                             gradientColors: [
-                              Color(0xFF4A154B),
-                              Color(0xFF6B1A6B),
+                              AppColors.primaryDark,
+                              AppColors.primary,
                             ], controller: _emailController,
                           ),
                           SizedBox(height: 20),
@@ -113,8 +114,8 @@ class _SignupScreenState extends State<SignupScreen> {
                             hint: 'Confirmer Mot de passe',
                             isPassword: true,
                             gradientColors: [
-                              Color(0xFF4A154B),
-                              Color(0xFF6B1A6B),
+                              AppColors.primaryDark,
+                              AppColors.primary,
                             ], controller: _emailController,
                           ),
                           SizedBox(height: 40),

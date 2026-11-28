@@ -3,8 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:sizer/sizer.dart';
 
 //colors
-const Color kPrimaryColor = Color(0xFF345FB4);
-const Color kSecondaryColor = Color(0xFF6789CA);
+const Color kPrimaryColor = Color(0xFF1565D8);
+const Color kSecondaryColor = Color(0xFF4C8DF6);
 const Color kTextBlackColor = Color(0xFF313131);
 const Color kTextWhiteColor = Color(0xFFFFFFFF);
 const Color kContainerColor = Color(0xFF777777);
@@ -38,7 +38,7 @@ final kBottomBorderRadius = BorderRadius.only(
   ),
 );
 
-final kInputTextStyle = GoogleFonts.poppins(
+final kInputTextStyle = GoogleFonts.plusJakartaSans(
   color: kTextBlackColor,
   fontSize: 11.sp,
   fontWeight: FontWeight.w500,

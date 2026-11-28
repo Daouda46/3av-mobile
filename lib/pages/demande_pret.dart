@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -79,8 +80,15 @@ class _LoanListPageState extends State<LoanListPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Etat de demandes de prêt"),
-        centerTitle: true,
+        title: const Text("État de mes demandes de prêt"),
+        titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
+        backgroundColor: Colors.transparent,
+        foregroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        toolbarHeight: AppBarStyle.toolbarHeight,
+        systemOverlayStyle: AppBarStyle.overlay,
+        shape: AppBarStyle.shape,
+        flexibleSpace: AppBarStyle.background,
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
