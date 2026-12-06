@@ -55,7 +55,7 @@ class OrgChartPage extends StatefulWidget {
       'position': 'Trésorière générale',
       'email': 'juska@gmail.com',
       'phone': '0757331486',
-      'image': 'images/Juska.jpg',
+      'image': 'asset:images/Juska.jpg',
       'color': '#1F9D55',
     },
     'TRESORIERE-ADJOINTE': {
@@ -352,11 +352,7 @@ class _OrgChartPageState extends State<OrgChartPage> {
 }
 
 // ── Lanceurs ─────────────────────────────────────────────────
-Future<void> _launchPhone(String phone) async {
-  final clean = phone.replaceAll(RegExp(r'[^0-9+]'), '');
-  final uri = Uri.parse('tel:$clean');
-  if (await canLaunchUrl(uri)) await launchUrl(uri);
-}
+Future<void> _launchPhone(String phone) => callPhone(phone);
 
 Future<void> _launchEmail(String email) async {
   final uri = Uri.parse('mailto:$email');

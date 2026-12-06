@@ -7,7 +7,8 @@ import '../../theme/app_theme.dart';
 
 /// Avatar réseau avec cache, initiales en repli et anneau optionnel.
 class AppAvatar extends StatelessWidget {
-  /// Chemin relatif renvoyé par l'API (préfixé par [imageUrl]) ou URL complète.
+  /// Chemin relatif renvoyé par l'API (préfixé par [imageUrl]), URL complète,
+  /// ou image embarquée préfixée par `asset:` (ex. `asset:images/logo.jpg`).
   final String? image;
   final String name;
   final double size;
@@ -46,10 +47,17 @@ class AppAvatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasImage = image != null && image!.isNotEmpty;
-    final url = hasImage
-        ? (image!.startsWith('http') ? image! : '$imageUrl/${image!}')
-        : null;
+    final raw = image?.trim() ?? '';
+    // "default.png" = pas de photo côté serveur → initiales.
+    final hasImage = raw.isNotEmpty && raw != 'default.png' && raw != 'null';
+    final isAsset = raw.startsWith('asset:');
+    final url = !hasImage
+        ? null
+        : isAsset
+            ? raw.substring('asset:'.length)
+            : raw.startsWith('http')
+                ? raw
+                : '$imageUrl/${raw.replaceFirst(RegExp(r'^/+'), '')}';
 
     final fallback = Container(
       color: _tint.withOpacity(0.14),
@@ -71,8 +79,8 @@ class AppAvatar extends StatelessWidget {
       child: ClipOval(
         child: url == null
             ? fallback
-            : image!.startsWith('images/')
-                ? Image.asset(image!, fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback)
+            : isAsset
+                ? Image.asset(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => fallback)
                 : CachedNetworkImage(
                 imageUrl: url,
                 fit: BoxFit.cover,

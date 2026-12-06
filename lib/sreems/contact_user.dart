@@ -3,8 +3,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../constants/constants.dart';
 import '../model/personnel.dart';
+import '../widgets/ui/app_avatar.dart';
+import '../widgets/ui/phone_utils.dart';
 
 class ContactUser extends StatelessWidget {
   final PersonnelModel user;
@@ -19,20 +20,8 @@ class ContactUser extends StatelessWidget {
     }
   }
 
-  String _getInitials() {
-    final nom = user.nom ?? '';
-    final prenom = user.prenom ?? '';
-    if (nom.isEmpty && prenom.isEmpty) return '?';
-    return '${nom.isNotEmpty ? nom[0] : ''}${prenom.isNotEmpty ? prenom[0] : ''}'.toUpperCase();
-  }
-
-  Future<void> _launchPhone(String? phone) async {
-    if (phone == null || phone.isEmpty) return;
-    final url = 'tel:$phone';
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url));
-    }
-  }
+  /// Appelle uniquement le premier numéro (avant le « / »).
+  Future<void> _launchPhone(String? phone) => callPhone(phone);
 
   Future<void> _launchEmail(String? email) async {
     if (email == null || email.isEmpty) return;
@@ -114,14 +103,8 @@ class ContactUser extends StatelessWidget {
                       Hero(
                         tag: 'avatar_${user.id}',
                         child: Container(
-                          width: 100,
-                          height: 100,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white.withOpacity(0.4),
-                              width: 4,
-                            ),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.black.withOpacity(0.2),
@@ -129,25 +112,14 @@ class ContactUser extends StatelessWidget {
                                 offset: const Offset(0, 8),
                               ),
                             ],
-                            image: (user.image != null && user.image!.isNotEmpty && user.image != 'default.png')
-                                ? DecorationImage(
-                                    image: NetworkImage('$imageUrl/${user.image}'),
-                                    fit: BoxFit.cover,
-                                  )
-                                : null,
                           ),
-                          child: (user.image == null || user.image!.isEmpty || user.image == 'default.png')
-                              ? Center(
-                                  child: Text(
-                                    _getInitials(),
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 36,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                )
-                              : null,
+                          child: AppAvatar(
+                            name: '${user.nom} ${user.prenom}',
+                            image: user.image,
+                            size: 108,
+                            ringWidth: 4,
+                            ringColor: Colors.white.withOpacity(0.5),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 12),

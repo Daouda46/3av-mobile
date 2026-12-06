@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'package:get/get.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../controllers/auth_controller.dart';
 import '../model/personnel.dart';
@@ -124,12 +123,7 @@ class _MemberCard extends StatelessWidget {
   final PersonnelModel user;
   const _MemberCard({required this.user});
 
-  Future<void> _call() async {
-    final phone = user.telephone;
-    if (phone == null || phone.isEmpty) return;
-    final uri = Uri.parse('tel:${phone.replaceAll(RegExp(r'[^0-9+]'), '')}');
-    if (await canLaunchUrl(uri)) await launchUrl(uri);
-  }
+  Future<void> _call() => callPhone(user.telephone);
 
   @override
   Widget build(BuildContext context) {
