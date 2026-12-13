@@ -187,7 +187,13 @@ class _ServiceScreemState extends State<ServiceScreem> {
   // ── Filtres par localité ───────────────────────────────────
   Widget _buildFilters() {
     return Obx(() {
-      final all = _authController.listeService;
+      final query = _searchController.text.toLowerCase().trim();
+      // Même filtre que la liste (CfCentral) : nom du service ou structure.
+      final all = _authController.listeService.where((cf) {
+        if (query.isEmpty) return true;
+        return cf.libelle.toLowerCase().contains(query) ||
+            (cf.structureController?.toLowerCase().contains(query) ?? false);
+      }).toList();
       return Container(
         color: AppColors.background,
         padding: const EdgeInsets.symmetric(vertical: 12),
