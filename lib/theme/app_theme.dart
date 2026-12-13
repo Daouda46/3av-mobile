@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -38,7 +39,10 @@ class AppTheme {
       scaffoldBackgroundColor: AppColors.background,
     );
 
-    final text = GoogleFonts.plusJakartaSansTextTheme(base.textTheme).apply(
+    // google_fonts 9 renvoie le TextTheme de `material_ui` : on applique
+    // seulement la famille de police au TextTheme de flutter/material.
+    final text = base.textTheme.apply(
+      fontFamily: GoogleFonts.plusJakartaSans().fontFamily,
       bodyColor: AppColors.ink,
       displayColor: AppColors.ink,
     );
@@ -60,7 +64,7 @@ class AppTheme {
         systemOverlayStyle: SystemUiOverlayStyle.dark,
         titleTextStyle: font(size: 18, weight: FontWeight.w700),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.surface,
         elevation: 0,
         margin: EdgeInsets.zero,
@@ -127,7 +131,7 @@ class AppTheme {
           textStyle: font(size: 14, weight: FontWeight.w600),
         ),
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -148,7 +152,7 @@ class AppTheme {
         circularTrackColor: AppColors.primarySoft,
       ),
       dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
-      tabBarTheme: TabBarTheme(
+      tabBarTheme: TabBarThemeData(
         labelStyle: font(size: 13, weight: FontWeight.w700),
         unselectedLabelStyle: font(size: 13, weight: FontWeight.w500),
         dividerColor: Colors.transparent,

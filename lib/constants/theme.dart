@@ -59,7 +59,9 @@ class CustomTheme {
   }
 
   static TextTheme _buildTextTheme(bool isTablet) {
-    return GoogleFonts.poppinsTextTheme().copyWith(
+    return ThemeData.light().textTheme.apply(
+      fontFamily: GoogleFonts.poppins().fontFamily,
+    ).copyWith(
       headlineMedium : GoogleFonts.chewy(
         color: kTextWhiteColor,
         fontSize: isTablet ? 45.sp : 40.sp,

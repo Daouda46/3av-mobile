@@ -386,13 +386,14 @@ class _LoanFormModalState extends State<_LoanFormModal> {
 
   Future<void> _joindreFichier() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final picked = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
       );
-      if (result != null && result.files.single.path != null) {
+      final path = picked?.path;
+      if (path != null) {
         setState(() {
-          _selectedFile = File(result.files.single.path!);
+          _selectedFile = File(path);
         });
       }
     } catch (e) {

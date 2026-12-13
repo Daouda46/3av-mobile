@@ -85,12 +85,11 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
 
   Future<void> _joindreFichier() async {
     try {
-      final result = await FilePicker.platform.pickFiles(
+      final file = await FilePicker.pickFile(
         type: FileType.custom,
         allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
       );
-      if (result != null && result.files.single.path != null) {
-        final file = result.files.single;
+      if (file != null && file.path != null) {
         setState(() {
           _selectedFile = File(file.path!);
           _selectedFileName = file.name;

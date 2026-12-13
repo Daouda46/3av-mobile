@@ -54,8 +54,7 @@ class MyProfileScreen extends StatelessWidget {
                     ]),
                     const SizedBox(height: 24),
                     OutlinedButton.icon(
-                      onPressed: () => Navigator.push(
-                        context,
+                      onPressed: () => Navigator.of(context, rootNavigator: true).push(
                         MaterialPageRoute(builder: (_) => const EditProfileScreen()),
                       ),
                       icon: const Icon(Icons.edit_outlined, size: 20),
@@ -80,8 +79,7 @@ class MyProfileScreen extends StatelessWidget {
         HeaderIconButton(
           icon: Icons.edit_rounded,
           tooltip: 'Modifier',
-          onTap: () => Navigator.push(
-            context,
+          onTap: () => Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(builder: (_) => const EditProfileScreen()),
           ),
         ),

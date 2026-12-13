@@ -1,9 +1,7 @@
 import 'package:catalogue_3av/widgets/ui/ui.dart';
 import 'dart:io';
 import 'dart:convert';
-import 'dart:typed_data';
 
-import 'package:catalogue_3av/constants/utils.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -43,7 +41,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   File? _imageFile;
   final ImagePicker _picker = ImagePicker();
-  Uint8List? _image;
   bool _isLoading = false;
 
   final List<Map<String, dynamic>> fonctions = [
@@ -222,189 +219,210 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   @override
+  void dispose() {
+    nomController.dispose();
+    prenomController.dispose();
+    matriculeController.dispose();
+    emailController.dispose();
+    telephoneController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final bool isTablet = MediaQuery.of(context).size.shortestSide >= 600;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
 
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Modifier mon profil'),
-        titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
-        backgroundColor: Colors.transparent,
-        foregroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        toolbarHeight: AppBarStyle.toolbarHeight,
-        systemOverlayStyle: AppBarStyle.overlay,
-        shape: AppBarStyle.shape,
-        flexibleSpace: AppBarStyle.background,
-      ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Center(
-              child: Card(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+    return GestureDetector(
+      // Tap outside a field to close the keyboard.
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          title: const Text('Modifier mon profil'),
+          titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          toolbarHeight: AppBarStyle.toolbarHeight,
+          systemOverlayStyle: AppBarStyle.overlay,
+          shape: AppBarStyle.shape,
+          flexibleSpace: AppBarStyle.background,
+          actions: [
+            // Second way to save, always visible at the top.
+            TextButton(
+              onPressed: _isLoading ? null : _saveProfile,
+              style: TextButton.styleFrom(foregroundColor: Colors.white),
+              child: Text(
+                'Enregistrer',
+                style: AppTheme.font(size: 14, weight: FontWeight.w700, color: Colors.white),
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
+        // Fixed save bar: always visible, sits right above the keyboard.
+        bottomNavigationBar: AnimatedPadding(
+          duration: const Duration(milliseconds: 150),
+          curve: Curves.easeOut,
+          padding: EdgeInsets.only(bottom: keyboard),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.08),
+                  blurRadius: 16,
+                  offset: const Offset(0, -4),
                 ),
-                elevation: 6,
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      GestureDetector(
-                        onTap: _pickImage,
-                        child: Stack(
-                          children: [
-                            Obx(() {
-                              final user = _authController.user.value;
-                              return CircleAvatar(
-                                radius: isTablet ? 60 : 50,
-                                backgroundImage:
-                                    (user?.image != null &&
-                                            user!.image!.isNotEmpty)
-                                        ? NetworkImage(
-                                              '${imageUrl}/${user.image!}',
-                                            )
-                                            as ImageProvider
-                                        : const AssetImage(
-                                          "images/avatar1.jpg",
-                                        ),
-                              );
-                            }),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: CircleAvatar(
-                                radius: isTablet ? 16 : 14,
-                                backgroundColor: kPrimaryColor,
-                                child: Icon(
-                                  Icons.edit,
-                                  color: Colors.white,
-                                  size: isTablet ? 18 : 16,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-                      _buildTextField(
-                        'Nom',
-                        nomController,
-                        Icons.person,
-                        isTablet,
-                      ),
-                      _buildTextField(
-                        'Prénom',
-                        prenomController,
-                        Icons.person_outline,
-                        isTablet,
-                      ),
-                      _buildTextField(
-                        'Email',
-                        emailController,
-                        Icons.email,
-                        isTablet,
-                        keyboardType: TextInputType.emailAddress,
-                      ),
-                      _buildTextField(
-                        'Téléphone',
-                        telephoneController,
-                        Icons.phone,
-                        isTablet,
-                        keyboardType: TextInputType.phone,
-                      ),
-                      _buildTextField(
-                        'Matricule',
-                        matriculeController,
-                        CupertinoIcons.person_crop_rectangle,
-                        isTablet,
-                        keyboardType: TextInputType.phone,
-                      ),
-                      Obx(
-                        () => _buildDropdown<Fonction>(
-                          'Fonction',
-                          selectedFonctionId,
-                          _financeController.fonctions,
-                          (f) => f.id,
-                          (f) => f.libelle,
-                          (value) => setState(() => selectedFonctionId = value),
-                          Icons.work,
-                          isTablet,
-                        ),
-                      ),
-
-                      Obx(
-                        () => _buildDropdown<Emploi>(
-                          'Emploi',
-                          selectedEmploiId,
-                          _financeController.emplois, // <- RxList<Emploi>
-                          (e) => e.id, // id
-                          (e) => e.libelle, // libelle
-                          (value) => setState(() => selectedEmploiId = value),
-                          Icons.badge,
-                          isTablet,
-                        ),
-                      ),
-                      // Obx(
-                      //   () => _buildDropdown<Grade>(
-                      //     'Rôle',
-                      //     selectedRoleId,
-                      //     _financeController.grades,
-                      //     (f) => f.id,
-                      //     (f) => f.libelle,
-                      //     (value) => setState(() => selectedRoleId = value),
-                      //     Icons.work,
-                      //     isTablet,
-                      //   ),
-                      // ),
-                      Obx(
-                        () => _buildDropdown<Grade>(
-                          'Grade',
-                          selectedGradeId,
-                          _financeController.grades,
-                          (f) => f.id,
-                          (f) => f.libelle,
-                          (value) => setState(() => selectedGradeId = value),
-                          Icons.work,
-                          isTablet,
-                        ),
-                      ),
-                      const SizedBox(height: 24),
-                      ElevatedButton.icon(
-                        onPressed: _saveProfile,
-                        icon: const Icon(Icons.save, color: Colors.white),
-                        label: const Text(
-                          'Enregistrer',
-                          style: TextStyle(color: Colors.white),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: kPrimaryColor,
-                          padding: const EdgeInsets.symmetric(
-                            vertical: 14,
-                            horizontal: 24,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          textStyle: TextStyle(fontSize: isTablet ? 20 : 16),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+              ],
+            ),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+            child: SafeArea(
+              top: false,
+              child: PrimaryButton(
+                label: 'Enregistrer les modifications',
+                icon: Icons.check_rounded,
+                loading: _isLoading,
+                onPressed: _isLoading ? null : _saveProfile,
               ),
             ),
           ),
-          if (_isLoading)
-            Container(
-              color: Colors.black.withOpacity(0.5),
-              child: const Center(
-                child: CircularProgressIndicator(color: kPrimaryColor),
+        ),
+        body: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+          children: [
+            _buildPhoto(),
+            const SizedBox(height: 24),
+            _section('Identité', [
+              _buildTextField('Nom', nomController, Icons.person_rounded),
+              _buildTextField('Prénom', prenomController, Icons.person_outline_rounded),
+              _buildTextField(
+                'Matricule',
+                matriculeController,
+                CupertinoIcons.person_crop_rectangle,
               ),
+            ]),
+            _section('Contact', [
+              _buildTextField(
+                'Email',
+                emailController,
+                Icons.email_outlined,
+                keyboardType: TextInputType.emailAddress,
+              ),
+              _buildTextField(
+                'Téléphone',
+                telephoneController,
+                Icons.phone_outlined,
+                keyboardType: TextInputType.phone,
+                last: true,
+              ),
+            ]),
+            _section('Carrière', [
+              Obx(
+                () => _buildDropdown<Fonction>(
+                  'Fonction',
+                  selectedFonctionId,
+                  _financeController.fonctions,
+                  (f) => f.id,
+                  (f) => f.libelle,
+                  (value) => setState(() => selectedFonctionId = value),
+                  Icons.work_outline_rounded,
+                ),
+              ),
+              Obx(
+                () => _buildDropdown<Emploi>(
+                  'Emploi',
+                  selectedEmploiId,
+                  _financeController.emplois,
+                  (e) => e.id,
+                  (e) => e.libelle,
+                  (value) => setState(() => selectedEmploiId = value),
+                  Icons.badge_outlined,
+                ),
+              ),
+              Obx(
+                () => _buildDropdown<Grade>(
+                  'Grade',
+                  selectedGradeId,
+                  _financeController.grades,
+                  (f) => f.id,
+                  (f) => f.libelle,
+                  (value) => setState(() => selectedGradeId = value),
+                  Icons.military_tech_outlined,
+                ),
+              ),
+            ]),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPhoto() {
+    return Center(
+      child: GestureDetector(
+        onTap: _isLoading ? null : _pickImage,
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                Obx(() {
+                  final user = _authController.user.value;
+                  return AppAvatar(
+                    name: '${user?.nom ?? ''} ${user?.prenom ?? ''}',
+                    image: user?.image,
+                    size: 104,
+                    ringColor: AppColors.primarySoft,
+                    ringWidth: 4,
+                  );
+                }),
+                Positioned(
+                  bottom: 2,
+                  right: 2,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      gradient: AppColors.primaryGradient,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 3),
+                    ),
+                    child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 16),
+                  ),
+                ),
+              ],
             ),
-        ],
+            const SizedBox(height: 10),
+            Text(
+              'Changer la photo',
+              style: AppTheme.font(size: 13, weight: FontWeight.w600, color: AppColors.primary),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _section(String title, List<Widget> children) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: AppCard(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title.toUpperCase(),
+              style: AppTheme.font(
+                size: 12,
+                weight: FontWeight.w800,
+                color: AppColors.muted,
+              ).copyWith(letterSpacing: 0.8),
+            ),
+            const SizedBox(height: 8),
+            ...children,
+          ],
+        ),
       ),
     );
   }
@@ -412,22 +430,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   Widget _buildTextField(
     String label,
     TextEditingController controller,
-    IconData icon,
-    bool isTablet, {
+    IconData icon, {
     TextInputType keyboardType = TextInputType.text,
+    bool last = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
+        // "Next" moves to the following field; the last one closes the keyboard.
+        textInputAction: last ? TextInputAction.done : TextInputAction.next,
+        onSubmitted: last ? (_) => FocusScope.of(context).unfocus() : null,
+        // Keeps the focused field clear of the fixed save bar.
+        scrollPadding: const EdgeInsets.only(bottom: 120),
         decoration: InputDecoration(
-          prefixIcon: Icon(icon, size: isTablet ? 26 : 22),
+          prefixIcon: Icon(icon, size: 22),
           labelText: label,
-          labelStyle: TextStyle(fontSize: isTablet ? 18 : 16),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          filled: true,
-          fillColor: Colors.grey.shade100,
+          fillColor: AppColors.fill,
         ),
       ),
     );
@@ -437,39 +457,34 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     String label,
     int? selectedId,
     List<T> items,
-    int Function(T) getId, // fonction pour récupérer l'id
-    String Function(T) getLabel, // fonction pour récupérer le libelle
+    int Function(T) getId,
+    String Function(T) getLabel,
     Function(int?) onChanged,
     IconData icon,
-    bool isTablet,
   ) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: DropdownButtonFormField<int>(
-        isExpanded: true, // ✅ évite les overflows horizontaux
-        value:
-            items.any((item) => getId(item) == selectedId) ? selectedId : null,
-        items:
-            items
-                .map(
-                  (item) => DropdownMenuItem<int>(
-                    value: getId(item),
-                    child: Text(
-                      getLabel(item),
-                      overflow: TextOverflow.ellipsis, // ✅ coupe le texte
-                      maxLines: 1,
-                    ),
-                  ),
-                )
-                .toList(),
+        isExpanded: true,
+        value: items.any((item) => getId(item) == selectedId) ? selectedId : null,
+        borderRadius: BorderRadius.circular(16),
+        items: items
+            .map(
+              (item) => DropdownMenuItem<int>(
+                value: getId(item),
+                child: Text(
+                  getLabel(item),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
+            )
+            .toList(),
         onChanged: onChanged,
         decoration: InputDecoration(
-          prefixIcon: Icon(icon, size: isTablet ? 26 : 22),
+          prefixIcon: Icon(icon, size: 22),
           labelText: label,
-          labelStyle: TextStyle(fontSize: isTablet ? 18 : 16),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          filled: true,
-          fillColor: Colors.grey.shade100,
+          fillColor: AppColors.fill,
         ),
       ),
     );

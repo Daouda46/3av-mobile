@@ -172,8 +172,7 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
                     icon: Icons.edit_rounded,
                     label: 'Modifier',
                     filled: false,
-                    onTap: () => Navigator.push(
-                      context,
+                    onTap: () => Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(builder: (context) => const EditProfileScreen()),
                     ),
                   ),
