@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:http/http.dart' as http;
 
+import '../sreems/auth_screem.dart';
+
 class ApiService {
   final storage = GetStorage();
 
@@ -76,7 +78,7 @@ class ApiService {
     if (response.statusCode == 401) {
       // Token expiré → supprimer et rediriger
       storage.remove('token');
-      Get.offAllNamed('/login');
+      Get.offAll(() => const AuthScreen());
     }
     // tu peux aussi gérer ici les 500, 403, etc.
   }

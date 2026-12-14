@@ -304,7 +304,7 @@ class _PrestationsScreenState extends State<PrestationsScreen> with SingleTicker
       ),
       centerTitle: false,
       elevation: 0,
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.primaryDark,
       foregroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       toolbarHeight: AppBarStyle.toolbarHeight,

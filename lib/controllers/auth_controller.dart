@@ -10,7 +10,9 @@ import 'package:http/http.dart' as http;
 import '../constants/constants.dart';
 import '../model/personnel.dart';
 import '../model/user_model.dart';
+import '../services/session_timeout.dart';
 import '../sreems/login_screen.dart';
+import '../widgets/ui/app_feedback.dart';
 
 class AuthentificationController extends GetxController {
   final box = GetStorage();
@@ -112,6 +114,7 @@ class AuthentificationController extends GetxController {
       //   // Profil déjà complété
       //   Get.offAll(() => NavBarRoots());
       // }
+      SessionTimeout.instance.start();
       Get.offAll(() => NavBarRoots());
     } else {
       Get.snackbar(
@@ -161,7 +164,8 @@ class AuthentificationController extends GetxController {
         var userData = responseData['user'];
         // print(userData);
         user.value = User.fromJson(userData);
-        
+
+        SessionTimeout.instance.start();
         Get.offAll(() => NavBarRoots());
       } else {
         Get.snackbar(
@@ -184,24 +188,38 @@ class AuthentificationController extends GetxController {
     }
   }
 
-  // Fonction pour se déconnecter
-  Future logout() async {
+  // Fonction pour se déconnecter.
+  // [expired] : déconnexion automatique après inactivité (SessionTimeout).
+  Future logout({bool expired = false}) async {
+    SessionTimeout.instance.stop();
     try {
-      await http.post(
-        Uri.parse('${url}/logout'),
-        headers: {
-          'Accept': 'application/json',
-          'Authorization':
-              'Bearer ${box.read('access_token')}', // Utilisation correcte du token
-        },
-      );
-
-      box.erase();
-      Get.offAll(
-        () => LoginScreen(key: const ValueKey('login'), onLoginTap: () {}),
-      ); // Rediriger vers la page de connexion
+      await http
+          .post(
+            Uri.parse('${url}/logout'),
+            headers: {
+              'Accept': 'application/json',
+              'Authorization': 'Bearer ${box.read('access_token')}',
+            },
+          )
+          .timeout(const Duration(seconds: 5));
     } catch (e) {
+      // Pas de réseau ou serveur injoignable : on déconnecte quand même
+      // localement pour ne jamais laisser l'application ouverte.
       print("Erreur de déconnexion : $e");
+    }
+
+    box.erase();
+    token = '';
+    user.value = null;
+    Get.offAll(
+      () => LoginScreen(key: const ValueKey('login'), onLoginTap: () {}),
+    );
+    if (expired) {
+      AppFeedback.info(
+        'Vous avez été déconnecté après 2 minutes d\'inactivité. '
+        'Reconnectez-vous pour continuer.',
+        title: 'Session expirée',
+      );
     }
   }
 

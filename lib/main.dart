@@ -4,6 +4,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:sizer/sizer.dart';
 
 import 'services/api_services.dart';
+import 'services/session_timeout.dart';
 import 'theme/app_theme.dart';
 import 'sreems/auth_screem.dart';
 import 'widgets/navbar_roots.dart';
@@ -12,7 +13,6 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
   runApp(const MyApp());
-   checkToken();
 }
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -27,8 +27,8 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   @override
   Widget build(BuildContext context) {
-    final box = GetStorage();
-    final token = box.read('token');
+    final loggedIn = hasValidToken();
+    if (loggedIn) SessionTimeout.instance.start();
 
     return GetMaterialApp(
       navigatorKey: navigatorKey,
@@ -36,20 +36,32 @@ class _MyAppState extends State<MyApp> {
       title: '3AV',
       theme: AppTheme.light,
       themeMode: ThemeMode.light,
+      // Toute interaction (tap, scroll…) relance le compte à rebours
+      // d'inactivité de 2 minutes (voir SessionTimeout).
+      builder: (context, child) => Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => SessionTimeout.instance.touch(),
+        onPointerSignal: (_) => SessionTimeout.instance.touch(),
+        child: child,
+      ),
       home: Sizer(
         builder: (context, orientation, deviceType) {
-          return token == null ? AuthScreen() : NavBarRoots();
+          return loggedIn ? NavBarRoots() : const AuthScreen();
         },
       ),
     );
   }
 }
-void checkToken() {
+
+/// Checks the stored token before the first screen is shown.
+/// A missing or expired token sends the user to the login screen;
+/// an expired one is also deleted.
+bool hasValidToken() {
   final storage = GetStorage();
   final token = storage.read('token');
-
-  if (token == null || ApiService().isTokenExpired(token)) {
-    storage.remove('token');
-    Get.offAllNamed('/login');
+  if (token is String && token.isNotEmpty && !ApiService().isTokenExpired(token)) {
+    return true;
   }
+  if (token != null) storage.remove('token');
+  return false;
 }

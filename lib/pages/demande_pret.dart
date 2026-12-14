@@ -82,7 +82,7 @@ class _LoanListPageState extends State<LoanListPage> {
       appBar: AppBar(
         title: const Text("État de mes demandes de prêt"),
         titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primaryDark,
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         toolbarHeight: AppBarStyle.toolbarHeight,

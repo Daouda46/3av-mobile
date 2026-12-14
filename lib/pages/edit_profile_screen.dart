@@ -240,7 +240,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         appBar: AppBar(
           title: const Text('Modifier mon profil'),
           titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
-          backgroundColor: Colors.transparent,
+          backgroundColor: AppColors.primaryDark,
           foregroundColor: Colors.white,
           surfaceTintColor: Colors.transparent,
           toolbarHeight: AppBarStyle.toolbarHeight,

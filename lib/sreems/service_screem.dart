@@ -137,7 +137,6 @@ class _ServiceScreemState extends State<ServiceScreem> {
     return Obx(() {
       final services = _authController.listeService.length;
       final membres = _authController.listePersonnel.length;
-      final localites = _authController.listeService.map((s) => s.localite).toSet().length;
 
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
@@ -146,8 +145,6 @@ class _ServiceScreemState extends State<ServiceScreem> {
             Expanded(child: _statTile(Icons.apartment_rounded, '$services', 'Services', AppColors.primary)),
             const SizedBox(width: 12),
             Expanded(child: _statTile(Icons.groups_rounded, '$membres', 'Membres', AppColors.accent)),
-            const SizedBox(width: 12),
-            Expanded(child: _statTile(Icons.map_rounded, '$localites', 'Zones', AppColors.success)),
           ],
         ),
       );
@@ -194,75 +191,84 @@ class _ServiceScreemState extends State<ServiceScreem> {
         return cf.libelle.toLowerCase().contains(query) ||
             (cf.structureController?.toLowerCase().contains(query) ?? false);
       }).toList();
-      return Container(
-        color: AppColors.background,
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: List.generate(_tabs.length, (i) {
-              final selected = _buttonIndex == i;
-              final count = all.where((s) => s.localite == i).length;
-              return Padding(
-                padding: const EdgeInsets.only(right: 10),
-                child: GestureDetector(
-                  onTap: () => setState(() => _buttonIndex = i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      gradient: selected ? AppColors.primaryGradient : null,
-                      color: selected ? null : Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: selected ? Colors.transparent : AppColors.border),
-                      boxShadow: selected
-                          ? [
-                              BoxShadow(
-                                color: AppColors.primary.withOpacity(0.3),
-                                blurRadius: 14,
-                                offset: const Offset(0, 6),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(_tabs[i].icon, size: 18, color: selected ? Colors.white : AppColors.body),
-                        const SizedBox(width: 8),
-                        Text(
-                          _tabs[i].label,
-                          style: AppTheme.font(
-                            size: 14,
-                            weight: FontWeight.w700,
-                            color: selected ? Colors.white : AppColors.ink,
-                          ),
+      Widget chip(int i) {
+        final selected = _buttonIndex == i;
+        final count = all.where((s) => s.localite == i).length;
+        return Expanded(
+          child: GestureDetector(
+            onTap: () => setState(() => _buttonIndex = i),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
+              height: _PinnedFilters.chipHeight,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                gradient: selected ? AppColors.primaryGradient : null,
+                color: selected ? null : Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: selected ? Colors.transparent : AppColors.border),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: AppColors.primary.withOpacity(0.3),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
                         ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(
-                            color: selected ? Colors.white.withOpacity(0.22) : AppColors.fill,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Text(
-                            '$count',
-                            style: AppTheme.font(
-                              size: 11,
-                              weight: FontWeight.w800,
-                              color: selected ? Colors.white : AppColors.body,
-                            ),
-                          ),
+                      ]
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  Icon(_tabs[i].icon, size: 18, color: selected ? Colors.white : AppColors.body),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        _tabs[i].label,
+                        maxLines: 1,
+                        style: AppTheme.font(
+                          size: 14,
+                          weight: FontWeight.w700,
+                          color: selected ? Colors.white : AppColors.ink,
                         ),
-                      ],
+                      ),
                     ),
                   ),
-                ),
-              );
-            }),
+                  const SizedBox(width: 6),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: selected ? Colors.white.withOpacity(0.22) : AppColors.fill,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: AppTheme.font(
+                        size: 11,
+                        weight: FontWeight.w800,
+                        color: selected ? Colors.white : AppColors.body,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
+        );
+      }
+
+      // Grille 2×2 : Central / Local, puis Sous-Direction / Diaspora.
+      return Container(
+        color: AppColors.background,
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+        child: Column(
+          children: [
+            Row(children: [chip(0), const SizedBox(width: 10), chip(1)]),
+            const SizedBox(height: _PinnedFilters.gap),
+            Row(children: [chip(2), const SizedBox(width: 10), chip(3)]),
+          ],
         ),
       );
     });
@@ -273,7 +279,9 @@ class _PinnedFilters extends SliverPersistentHeaderDelegate {
   final Widget child;
   _PinnedFilters({required this.child});
 
-  static const double _height = 68;
+  static const double chipHeight = 46;
+  static const double gap = 10;
+  static const double _height = 12 + chipHeight + gap + chipHeight + 12;
 
   @override
   double get minExtent => _height;

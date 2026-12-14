@@ -149,7 +149,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
   // ============= APP BAR =============
   PreferredSizeWidget _buildAppBar(bool isDark) {
     return AppBar(
-      backgroundColor: Colors.transparent,
+      backgroundColor: AppColors.primaryDark,
       foregroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       toolbarHeight: AppBarStyle.toolbarHeight,

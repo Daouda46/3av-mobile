@@ -176,15 +176,19 @@ class _ServiceCard extends StatelessWidget {
                             if (structure != null && structure.isNotEmpty) ...[
                               const SizedBox(height: 3),
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Icon(Icons.apartment_rounded, size: 13, color: AppColors.muted),
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 2),
+                                    child: Icon(Icons.apartment_rounded, size: 13, color: AppColors.muted),
+                                  ),
                                   const SizedBox(width: 4),
                                   Expanded(
+                                    // Libellé complet, sur plusieurs lignes si nécessaire.
                                     child: Text(
                                       structure,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: AppTheme.font(size: 12, color: AppColors.body),
+                                      softWrap: true,
+                                      style: AppTheme.font(size: 12, color: AppColors.body).copyWith(height: 1.35),
                                     ),
                                   ),
                                 ],

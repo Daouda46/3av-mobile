@@ -244,10 +244,16 @@ class AppBarStyle {
   static const ShapeBorder shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
   );
-  static Widget get background => const DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: AppColors.heroGradient,
-          borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+  /// Solid fallback colour, painted under the gradient so white text
+  /// and icons always stay readable.
+  static const Color color = AppColors.primaryDark;
+
+  static Widget get background => const SizedBox.expand(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: AppColors.heroGradient,
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+          ),
         ),
       );
 }

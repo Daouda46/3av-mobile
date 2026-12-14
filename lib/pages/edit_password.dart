@@ -87,7 +87,7 @@ final AuthentificationController _authentificationController = Get.put(Authentif
       appBar: AppBar(
         title: const Text("Changer le mot de passe"),
         titleTextStyle: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
-        backgroundColor: Colors.transparent,
+        backgroundColor: AppColors.primaryDark,
         foregroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         toolbarHeight: AppBarStyle.toolbarHeight,

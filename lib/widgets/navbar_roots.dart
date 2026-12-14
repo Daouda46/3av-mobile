@@ -50,13 +50,28 @@ class _NavBarRootsState extends State<NavBarRoots> {
 
   @override
   Widget build(BuildContext context) {
+    // The bar sits ABOVE the phone's system buttons (home/back/menu):
+    // SafeArea reserves their space, filled with the app background.
+    return ColoredBox(
+      color: AppColors.background,
+      child: SafeArea(
+        top: false,
+        left: false,
+        right: false,
+        child: _buildTabView(context),
+      ),
+    );
+  }
+
+  Widget _buildTabView(BuildContext context) {
     return PersistentTabView(
       context,
       controller: _controller,
       screens: _buildScreens(),
       items: _navBarsItems(),
       navBarStyle: NavBarStyle.style7,
-      confineToSafeArea: true,
+      // Handled by the SafeArea above.
+      confineToSafeArea: false,
       navBarHeight: 72,
       margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
       padding: const EdgeInsets.symmetric(horizontal: 8),
