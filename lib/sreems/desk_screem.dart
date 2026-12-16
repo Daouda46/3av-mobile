@@ -503,9 +503,7 @@ class _ChartNode extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               data['name']!,
-              maxLines: 2,
               textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
               style: AppTheme.font(size: root ? 14 : 12, weight: FontWeight.w800),
             ),
             const SizedBox(height: 6),

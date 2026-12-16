@@ -131,6 +131,8 @@ class InfoTile extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
   final Widget? trailing;
+  /// Lignes max pour la valeur (null = texte complet).
+  final int? maxLines;
 
   const InfoTile({
     super.key,
@@ -140,6 +142,7 @@ class InfoTile extends StatelessWidget {
     this.color = AppColors.primary,
     this.onTap,
     this.trailing,
+    this.maxLines = 2,
   });
 
   @override
@@ -161,8 +164,8 @@ class InfoTile extends StatelessWidget {
                   const SizedBox(height: 2),
                   Text(
                     value,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: maxLines,
+                    overflow: maxLines == null ? null : TextOverflow.ellipsis,
                     style: AppTheme.font(size: 15, weight: FontWeight.w600),
                   ),
                 ],

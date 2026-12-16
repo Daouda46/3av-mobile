@@ -1,3 +1,4 @@
+import 'package:catalogue_3av/pages/connected_users_page.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -358,6 +359,14 @@ class _SettingsScreenState extends State<SettingsScreen> with SingleTickerProvid
   // ===== ACCOUNT SECTION =====
   Widget _buildAccountSection(bool isDark) {
     final items = [
+      {
+        'icon': Icons.wifi_tethering_rounded,
+        'title': 'Utilisateurs connectés',
+        'color': AppColors.success,
+        'onTap': () => Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute(builder: (_) => const ConnectedUsersPage()),
+            ),
+      },
       {
         'icon': Icons.help_outline_rounded,
         'title': 'Charte 3AV',

@@ -84,10 +84,14 @@ class GradientHeader extends StatelessWidget {
                               ),
                             Text(
                               title,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                               style: AppTheme.font(
-                                size: 24,
+                                // Titres longs (noms complets) un peu plus petits,
+                                // mais toujours affichés en entier.
+                                size: title.length > 40
+                                    ? 18
+                                    : title.length > 24
+                                        ? 20
+                                        : 24,
                                 weight: FontWeight.w800,
                                 color: Colors.white,
                                 letterSpacing: -0.6,
@@ -98,8 +102,6 @@ class GradientHeader extends StatelessWidget {
                               const SizedBox(height: 2),
                               Text(
                                 subtitle!,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: AppTheme.font(
                                   size: 13,
                                   color: Colors.white.withOpacity(0.75),

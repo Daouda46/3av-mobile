@@ -146,28 +146,30 @@ class _MemberCard extends StatelessWidget {
               children: [
                 Text(
                   '${user.nom} ${user.prenom}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: AppTheme.font(size: 15, weight: FontWeight.w700),
                 ),
                 if ((user.fonction ?? '').isNotEmpty) ...[
                   const SizedBox(height: 2),
                   Text(
                     user.fonction!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: AppTheme.font(size: 12, weight: FontWeight.w600, color: color),
                   ),
                 ],
                 const SizedBox(height: 4),
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.phone_outlined, size: 13, color: AppColors.muted),
+                    const Padding(
+                      padding: EdgeInsets.only(top: 2),
+                      child: Icon(Icons.phone_outlined, size: 13, color: AppColors.muted),
+                    ),
                     const SizedBox(width: 4),
                     Flexible(
                       child: Text(
-                        hasPhone ? user.telephone! : 'Non renseigné',
-                        overflow: TextOverflow.ellipsis,
+                        // "0101965091/0505..." : un numéro par ligne si besoin.
+                        hasPhone
+                            ? user.telephone!.split('/').map((p) => p.trim()).where((p) => p.isNotEmpty).join(' / ')
+                            : 'Non renseigné',
                         style: AppTheme.font(size: 12, color: AppColors.body),
                       ),
                     ),

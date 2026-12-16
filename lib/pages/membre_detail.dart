@@ -121,19 +121,32 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                     onRefresh: _reloadPersonnel,
                     color: AppColors.primary,
                     backgroundColor: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-                    child: GridView.builder(
+                    // Grille de 2 colonnes dont la hauteur suit le contenu :
+                    // les noms longs passent à la ligne au lieu d'être coupés.
+                    child: ListView.builder(
                       controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        childAspectRatio: 0.85,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                      ),
-                      itemCount: filteredList.length,
-                      itemBuilder: (context, index) {
-                        final user = filteredList[index];
-                        return _buildUserCard(user, index, isDark);
+                      itemCount: (filteredList.length + 1) ~/ 2,
+                      itemBuilder: (context, row) {
+                        final i = row * 2;
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: _buildUserCard(filteredList[i], i, isDark)),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: i + 1 < filteredList.length
+                                      ? _buildUserCard(filteredList[i + 1], i + 1, isDark)
+                                      : const SizedBox.shrink(),
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
                       },
                     ),
                   );
@@ -374,8 +387,6 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                 Text(
                   "${user.nom} ${user.prenom}",
                   textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -390,14 +401,13 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                   Text(
                     user.fonction!,
                     textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                       color: AppColors.primary,
                     ),
                   ),
+                const SizedBox(height: 10),
                 const Spacer(),
                 
                 // Séparateur
@@ -421,11 +431,11 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                     Flexible(
                       child: Text(
                         user.telephone ?? 'Non défini',
+                        textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11,
                           color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                   ],

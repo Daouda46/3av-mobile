@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 import '../constants/constants.dart';
 import '../model/personnel.dart';
 import '../model/user_model.dart';
+import '../services/presence_service.dart';
 import '../services/session_timeout.dart';
 import '../sreems/login_screen.dart';
 import '../widgets/ui/app_feedback.dart';
@@ -115,6 +116,7 @@ class AuthentificationController extends GetxController {
       //   Get.offAll(() => NavBarRoots());
       // }
       SessionTimeout.instance.start();
+      PresenceService.instance.start();
       Get.offAll(() => NavBarRoots());
     } else {
       Get.snackbar(
@@ -166,6 +168,7 @@ class AuthentificationController extends GetxController {
         user.value = User.fromJson(userData);
 
         SessionTimeout.instance.start();
+        PresenceService.instance.start();
         Get.offAll(() => NavBarRoots());
       } else {
         Get.snackbar(
@@ -192,6 +195,7 @@ class AuthentificationController extends GetxController {
   // [expired] : déconnexion automatique après inactivité (SessionTimeout).
   Future logout({bool expired = false}) async {
     SessionTimeout.instance.stop();
+    PresenceService.instance.stop();
     try {
       await http
           .post(
@@ -234,6 +238,7 @@ class AuthentificationController extends GetxController {
     required int emploi_id,
     required int role_id,
     required int grade_id,
+    int? service_id,
   }) async {
     final currentUser = user.value;
     if (currentUser == null) {
@@ -258,6 +263,10 @@ class AuthentificationController extends GetxController {
           'emploi_id': emploi_id,
           'role_id': role_id,
           'grade_id': grade_id,
+          // Le backend écrase service_id et section avec la valeur reçue :
+          // on les envoie toujours pour ne pas les effacer.
+          'service_id': service_id ?? currentUser.service_id,
+          'section': currentUser.section,
         }),
       );
 
@@ -273,6 +282,10 @@ class AuthentificationController extends GetxController {
             val.emploi_id = emploi_id;
             val.role_id = role_id;
             val.grade_id = grade_id;
+            if (service_id != null && service_id != val.service_id) {
+              val.service_id = service_id;
+              val.service = listeService.firstWhereOrNull((s) => s.id == service_id);
+            }
           }
         });
 

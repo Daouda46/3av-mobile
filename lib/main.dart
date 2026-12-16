@@ -42,7 +42,13 @@ class _MyAppState extends State<MyApp> {
         behavior: HitTestBehavior.translucent,
         onPointerDown: (_) => SessionTimeout.instance.touch(),
         onPointerSignal: (_) => SessionTimeout.instance.touch(),
-        child: child,
+        // Respecte la taille de texte du téléphone, mais plafonnée à 130 %
+        // pour que les écrans restent lisibles même en très grande police.
+        child: MediaQuery.withClampedTextScaling(
+          minScaleFactor: 1.0,
+          maxScaleFactor: 1.3,
+          child: child!,
+        ),
       ),
       home: Sizer(
         builder: (context, orientation, deviceType) {

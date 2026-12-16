@@ -169,8 +169,6 @@ class _ServiceCard extends StatelessWidget {
                           children: [
                             Text(
                               cf.libelle,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
                               style: AppTheme.font(size: 15, weight: FontWeight.w700, letterSpacing: -0.2),
                             ),
                             if (structure != null && structure.isNotEmpty) ...[

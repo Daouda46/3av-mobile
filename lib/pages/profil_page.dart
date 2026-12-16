@@ -24,6 +24,11 @@ class MyProfileScreen extends StatelessWidget {
         body: Obx(() {
           final user = _authentificationController.user.value;
           final fullName = '${user?.nom ?? ''} ${user?.prenom ?? ''}'.trim();
+          // Service renvoyé avec l'utilisateur, sinon retrouvé via service_id
+          // dans la liste des services déjà chargée.
+          final service = user?.service ??
+              _authentificationController.listeService
+                  .firstWhereOrNull((s) => s.id == user?.service_id);
 
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
@@ -48,6 +53,21 @@ class MyProfileScreen extends StatelessWidget {
                     ]),
                     const SizedBox(height: 16),
                     _section('Carrière', [
+                      InfoTile(
+                        icon: Icons.apartment_rounded,
+                        label: 'Service',
+                        value: _v(service?.libelle),
+                        color: AppColors.primary,
+                        maxLines: null,
+                      ),
+                      if ((service?.structureController ?? '').trim().isNotEmpty)
+                        InfoTile(
+                          icon: Icons.account_balance_outlined,
+                          label: 'Structure',
+                          value: service!.structureController!,
+                          color: AppColors.success,
+                          maxLines: null,
+                        ),
                       InfoTile(icon: Icons.work_outline_rounded, label: 'Fonction', value: _v(user?.fonction), color: AppColors.accent),
                       InfoTile(icon: Icons.business_center_outlined, label: 'Emploi', value: _v(user?.emploi), color: const Color(0xFF7C3AED)),
                       InfoTile(icon: Icons.military_tech_outlined, label: 'Grade', value: _v(user?.grade), color: const Color(0xFF0891B2)),

@@ -14,6 +14,7 @@ import '../controllers/finance_controller.dart';
 import '../model/emploi.dart';
 import '../model/fonction.dart';
 import '../model/grade.dart';
+import '../model/service_model.dart';
 
 class EditProfileScreen extends StatefulWidget {
   static String routeName = 'EditProfileScreen';
@@ -38,6 +39,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   int? selectedEmploiId;
   int? selectedRoleId;
   int? selectedGradeId;
+  int? selectedServiceId;
 
   File? _imageFile;
   final ImagePicker _picker = ImagePicker();
@@ -76,6 +78,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _financeController.getListeEmplois();
       _financeController.getListeFonctions();
       _financeController.getListeGrades();
+      if (_authController.listeService.isEmpty) {
+        _authController.getListeService();
+      }
     });
     // _financeController.getListeEmplois().then((_) {
     //   setState(() {}); // force rebuild quand la liste est dispo
@@ -96,6 +101,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     selectedEmploiId = user?.emploi_id;
     selectedRoleId = user?.role_id;
     selectedGradeId = user?.grade_id;
+    selectedServiceId = user?.service_id;
   }
 
   Future<void> _pickImage() async {
@@ -205,6 +211,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         emploi_id: selectedEmploiId ?? 0,
         role_id: selectedRoleId ?? 0,
         grade_id: selectedGradeId ?? 0,
+        service_id: selectedServiceId,
       );
     } catch (e) {
       Get.snackbar(
@@ -319,6 +326,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
             ]),
             _section('Carrière', [
+              Obx(() => _buildServiceField()),
               Obx(
                 () => _buildDropdown<Fonction>(
                   'Fonction',
@@ -485,6 +493,222 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           prefixIcon: Icon(icon, size: 22),
           labelText: label,
           fillColor: AppColors.fill,
+        ),
+      ),
+    );
+  }
+
+  // ── Service ────────────────────────────────────────────────
+  Service? get _selectedService => _authController.listeService
+      .firstWhereOrNull((s) => s.id == selectedServiceId);
+
+  Widget _buildServiceField() {
+    final service = _selectedService;
+    final loading = _authController.listeService.isEmpty;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: loading ? null : _openServicePicker,
+        child: InputDecorator(
+          isEmpty: service == null,
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Icons.apartment_rounded, size: 22),
+            suffixIcon: loading
+                ? const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                : const Icon(Icons.keyboard_arrow_down_rounded),
+            labelText: 'Service',
+            hintText: loading ? 'Chargement des services…' : 'Choisir mon service',
+            fillColor: AppColors.fill,
+          ),
+          child: service == null
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      service.libelle,
+                      style: AppTheme.font(size: 14, weight: FontWeight.w600),
+                    ),
+                    if ((service.structureController ?? '').isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          service.structureController!,
+                          style: AppTheme.font(size: 12, color: AppColors.muted),
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openServicePicker() async {
+    FocusScope.of(context).unfocus();
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => _ServicePickerSheet(
+        services: _authController.listeService.toList(),
+        selectedId: selectedServiceId,
+      ),
+    );
+    if (picked != null) setState(() => selectedServiceId = picked);
+  }
+}
+
+/// Liste des services avec recherche (nom du service ou structure).
+class _ServicePickerSheet extends StatefulWidget {
+  final List<Service> services;
+  final int? selectedId;
+  const _ServicePickerSheet({required this.services, this.selectedId});
+
+  @override
+  State<_ServicePickerSheet> createState() => _ServicePickerSheetState();
+}
+
+class _ServicePickerSheetState extends State<_ServicePickerSheet> {
+  String _query = '';
+
+  static const _zones = ['Central', 'Local', 'Sous-Direction', 'Diaspora'];
+
+  @override
+  Widget build(BuildContext context) {
+    final q = _query.toLowerCase().trim();
+    final items = widget.services.where((s) {
+      if (q.isEmpty) return true;
+      return s.libelle.toLowerCase().contains(q) ||
+          (s.structureController?.toLowerCase().contains(q) ?? false);
+    }).toList()
+      ..sort((a, b) => a.libelle.toLowerCase().compareTo(b.libelle.toLowerCase()));
+
+    return Container(
+      height: MediaQuery.sizeOf(context).height * 0.85,
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      decoration: const BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      child: Column(
+        children: [
+          const SizedBox(height: 10),
+          Container(
+            width: 40,
+            height: 4,
+            decoration: BoxDecoration(
+              color: AppColors.border,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Choisir mon service',
+                    style: AppTheme.font(size: 18, weight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  '${items.length}',
+                  style: AppTheme.font(size: 13, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+            child: TextField(
+              onChanged: (v) => setState(() => _query = v),
+              decoration: const InputDecoration(
+                hintText: 'Rechercher un service, une structure…',
+                prefixIcon: Icon(Icons.search_rounded),
+                fillColor: AppColors.fill,
+              ),
+            ),
+          ),
+          Expanded(
+            child: items.isEmpty
+                ? const EmptyState(
+                    icon: Icons.search_off_rounded,
+                    title: 'Aucun service trouvé',
+                    message: 'Essayez un autre mot-clé.',
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: items.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 8),
+                    itemBuilder: (_, i) => _tile(items[i]),
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _tile(Service s) {
+    final selected = s.id == widget.selectedId;
+    final zone = s.localite >= 0 && s.localite < _zones.length ? _zones[s.localite] : null;
+    return Material(
+      color: selected ? AppColors.primarySoft : AppColors.fill,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => Navigator.pop(context, s.id),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              IconBadge(
+                icon: Icons.apartment_rounded,
+                color: AppColors.fromHex(s.couleur),
+                size: 36,
+                radius: 11,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(s.libelle, style: AppTheme.font(size: 14, weight: FontWeight.w700)),
+                    if ((s.structureController ?? '').isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        s.structureController!,
+                        style: AppTheme.font(size: 12, color: AppColors.body),
+                      ),
+                    ],
+                    if (zone != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        zone,
+                        style: AppTheme.font(size: 11, weight: FontWeight.w600, color: AppColors.muted),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (selected)
+                const Padding(
+                  padding: EdgeInsets.only(left: 8),
+                  child: Icon(Icons.check_circle_rounded, color: AppColors.primary),
+                ),
+            ],
+          ),
         ),
       ),
     );

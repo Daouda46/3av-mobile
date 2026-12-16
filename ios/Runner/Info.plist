@@ -45,5 +45,15 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>3AV a besoin d'accéder à vos photos pour changer votre photo de profil et joindre des documents.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>3AV a besoin de l'appareil photo pour prendre votre photo de profil.</string>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>mailto</string>
+		<string>https</string>
+	</array>
 </dict>
 </plist>
