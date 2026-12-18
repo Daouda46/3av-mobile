@@ -14,6 +14,8 @@ class PersonnelModel {
   String? image;
   int roleId;
   int? serviceId;
+  int? localiteId;
+  String? localite;
   String? libelleRole;
   String? fonction;
   String? emploi;
@@ -32,6 +34,8 @@ class PersonnelModel {
     this.emploiId,
     this.gradeId,
     this.serviceId,
+    this.localiteId,
+    this.localite,
     this.image,
     required this.roleId,
     this.libelleRole,
@@ -55,6 +59,10 @@ class PersonnelModel {
       emploiId: json['emploi_id'],
       gradeId: json['grade_id'],
       serviceId: json['service_id'],
+      localiteId: json['localite_id'] is int
+          ? json['localite_id']
+          : int.tryParse('${json['localite_id'] ?? ''}'),
+      localite: json['localite'],
       image: json['image'],
       roleId: json['role_id'] ?? 0,
       couleur: json['couleur'], // reste String?
@@ -81,6 +89,8 @@ class PersonnelModel {
       'image': image,
       'role_id': roleId,
       'service_id': serviceId,
+      'localite_id': localiteId,
+      'localite': localite,
       'libelle_role': libelleRole,
       'fonction': fonction,
       'service': service?.toJson(),

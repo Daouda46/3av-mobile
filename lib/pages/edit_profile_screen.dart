@@ -14,6 +14,7 @@ import '../controllers/finance_controller.dart';
 import '../model/emploi.dart';
 import '../model/fonction.dart';
 import '../model/grade.dart';
+import '../model/Localite.dart';
 import '../model/service_model.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -40,6 +41,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   int? selectedRoleId;
   int? selectedGradeId;
   int? selectedServiceId;
+  int? selectedLocaliteId;
 
   File? _imageFile;
   final ImagePicker _picker = ImagePicker();
@@ -78,6 +80,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       _financeController.getListeEmplois();
       _financeController.getListeFonctions();
       _financeController.getListeGrades();
+      if (_financeController.localites.isEmpty) {
+        _financeController.getListeLocalite();
+      }
       if (_authController.listeService.isEmpty) {
         _authController.getListeService();
       }
@@ -102,6 +107,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     selectedRoleId = user?.role_id;
     selectedGradeId = user?.grade_id;
     selectedServiceId = user?.service_id;
+    final loc = user?.localite_id;
+    selectedLocaliteId = (loc == null || loc == 0) ? null : loc;
   }
 
   Future<void> _pickImage() async {
@@ -212,6 +219,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         role_id: selectedRoleId ?? 0,
         grade_id: selectedGradeId ?? 0,
         service_id: selectedServiceId,
+        localite_id: selectedLocaliteId,
       );
     } catch (e) {
       Get.snackbar(
@@ -327,6 +335,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             ]),
             _section('Carrière', [
               Obx(() => _buildServiceField()),
+              Obx(
+                () => _buildDropdown<Localite>(
+                  'Localité',
+                  selectedLocaliteId,
+                  _financeController.localites,
+                  (l) => l.id,
+                  (l) => l.libelle,
+                  (value) => setState(() => selectedLocaliteId = value),
+                  Icons.location_on_outlined,
+                ),
+              ),
               Obx(
                 () => _buildDropdown<Fonction>(
                   'Fonction',

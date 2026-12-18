@@ -2,7 +2,9 @@ import 'package:catalogue_3av/theme/app_colors.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:get/get.dart';
+import '../controllers/finance_controller.dart';
 import '../model/personnel.dart';
 import '../widgets/ui/app_avatar.dart';
 import '../widgets/ui/phone_utils.dart';
@@ -23,21 +25,22 @@ class ContactUser extends StatelessWidget {
   /// Appelle uniquement le premier numéro (avant le « / »).
   Future<void> _launchPhone(String? phone) => callPhone(phone);
 
-  Future<void> _launchEmail(String? email) async {
-    if (email == null || email.isEmpty) return;
-    final url = 'mailto:$email';
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url));
-    }
+  Future<void> _launchEmail(String? email) => sendEmail(email);
+
+  /// Libellé de la localité : envoyé par l'API, sinon retrouvé via
+  /// localite_id dans la liste des localités (/localite_index).
+  String? _localiteLabel() {
+    final name = (user.localite ?? '').trim();
+    if (name.isNotEmpty) return name;
+    final id = user.localiteId;
+    if (id == null || id == 0 || !Get.isRegistered<FinanceController>()) return null;
+    final l = Get.find<FinanceController>().localites.firstWhereOrNull((l) => l.id == id);
+    final label = (l?.libelle ?? '').trim();
+    return label.isEmpty ? null : label;
   }
 
-  Future<void> _launchWhatsApp(String? phone) async {
-    if (phone == null || phone.isEmpty) return;
-    final url = 'https://wa.me/${phone.replaceAll(' ', '')}';
-    if (await canLaunchUrl(Uri.parse(url))) {
-      await launchUrl(Uri.parse(url));
-    }
-  }
+  /// Ouvre WhatsApp sur le premier numéro, au format international (+225…).
+  Future<void> _launchWhatsApp(String? phone) => openWhatsApp(phone);
 
   @override
   Widget build(BuildContext context) {
@@ -240,11 +243,10 @@ class ContactUser extends StatelessWidget {
             color: Colors.grey.shade200,
           ),
           _actionButton(
-            icon: Icons.message_rounded,
+            icon: FontAwesomeIcons.whatsapp.data,
             label: 'WhatsApp',
             color: Colors.green.shade600,
-            onTap: () => {},
-            // onTap: () => _launchWhatsApp(user.telephone),
+            onTap: () => _launchWhatsApp(user.telephone),
           ),
           Container(
             width: 1,
@@ -255,8 +257,7 @@ class ContactUser extends StatelessWidget {
             icon: Icons.email_rounded,
             label: 'E-mail',
             color: Colors.red.shade400,
-            onTap: () => {},
-            // onTap: () => _launchEmail(user.email),
+            onTap: () => _launchEmail(user.email),
           ),
         ],
       ),
@@ -362,6 +363,13 @@ class ContactUser extends StatelessWidget {
             value: user.fonction ?? 'N/R',
             isDark: isDark,
           ),
+          const SizedBox(height: 12),
+          _infoTile(
+            icon: Icons.location_on_rounded,
+            title: 'Localité',
+            value: _localiteLabel() ?? 'Non renseignée',
+            isDark: isDark,
+          ),
           // if (user.emploi != null && user.emploi!.isNotEmpty) ...[
           //   const SizedBox(height: 12),
           //   _infoTile(
@@ -433,7 +441,6 @@ class ContactUser extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                   color: isDark ? Colors.white : AppColors.ink,
                 ),
-                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
@@ -643,7 +650,7 @@ class ContactUser extends StatelessWidget {
                 color: Colors.green,
               ),
               _bottomSheetItem(
-                icon: Icons.message_rounded,
+                icon: FontAwesomeIcons.whatsapp.data,
                 label: 'WhatsApp',
                 onTap: () {
                   Navigator.pop(context);

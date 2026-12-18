@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
+import '../controllers/finance_controller.dart';
 import '../widgets/ui/ui.dart';
 import 'edit_profile_screen.dart';
 
@@ -11,7 +12,14 @@ class MyProfileScreen extends StatelessWidget {
 
   final AuthentificationController _authentificationController = Get.find<AuthentificationController>();
 
-  MyProfileScreen({super.key});
+  final FinanceController _financeController = Get.put(FinanceController());
+
+  MyProfileScreen({super.key}) {
+    // Liste des localités pour afficher le libellé à partir de localite_id.
+    if (_financeController.localites.isEmpty) {
+      Future.microtask(_financeController.getListeLocalite);
+    }
+  }
 
   String _v(String? value) => (value == null || value.trim().isEmpty) ? 'Non renseigné' : value;
 
@@ -29,6 +37,10 @@ class MyProfileScreen extends StatelessWidget {
           final service = user?.service ??
               _authentificationController.listeService
                   .firstWhereOrNull((s) => s.id == user?.service_id);
+
+          final localiteId = user?.localite_id;
+          final localite = _financeController.localites
+              .firstWhereOrNull((l) => l.id == localiteId);
 
           return CustomScrollView(
             physics: const BouncingScrollPhysics(),
@@ -68,6 +80,13 @@ class MyProfileScreen extends StatelessWidget {
                           color: AppColors.success,
                           maxLines: null,
                         ),
+                      InfoTile(
+                        icon: Icons.location_on_outlined,
+                        label: 'Localité',
+                        value: _v(localite?.libelle),
+                        color: const Color(0xFFDC2626),
+                        maxLines: null,
+                      ),
                       InfoTile(icon: Icons.work_outline_rounded, label: 'Fonction', value: _v(user?.fonction), color: AppColors.accent),
                       InfoTile(icon: Icons.business_center_outlined, label: 'Emploi', value: _v(user?.emploi), color: const Color(0xFF7C3AED)),
                       InfoTile(icon: Icons.military_tech_outlined, label: 'Grade', value: _v(user?.grade), color: const Color(0xFF0891B2)),

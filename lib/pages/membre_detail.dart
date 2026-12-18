@@ -8,9 +8,10 @@ import '../controllers/auth_controller.dart';
 import '../sreems/contact_user.dart';
 
 class MembreDetail extends StatefulWidget {
-  // final int serviceId;
-  // final String service;
-  const MembreDetail();
+  /// Si renseigné, n'affiche que les membres de cette localité.
+  final int? localiteId;
+  final String? localiteLabel;
+  const MembreDetail({super.key, this.localiteId, this.localiteLabel});
 
   @override
   State<MembreDetail> createState() => _MembreDetailState();
@@ -71,20 +72,18 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
 
   List getFilteredPersonnel() {
     final searchTerm = _searchController.text.toLowerCase().trim();
-    final personnel = _authentificationController.listePersonnel;
-    
-    if (searchTerm.isEmpty) {
-      return personnel();
-      // return personnel.where((p) => p.serviceId == widget.serviceId).toList();
-    }
-    
+    final localiteId = widget.localiteId;
+    final personnel = _authentificationController.listePersonnel
+        .where((p) => localiteId == null || p.localiteId == localiteId)
+        .toList();
+
+    if (searchTerm.isEmpty) return personnel;
+
     return personnel.where((p) {
-      // final matchesService = p.serviceId == widget.serviceId;
-      final matchesSearch = 
-          p.nom.toLowerCase().contains(searchTerm) ||
+      return p.nom.toLowerCase().contains(searchTerm) ||
           p.prenom.toLowerCase().contains(searchTerm) ||
+          (p.localite?.toLowerCase().contains(searchTerm) ?? false) ||
           (p.telephone?.contains(searchTerm) ?? false);
-      return  matchesSearch;
     }).toList();
   }
 
@@ -179,7 +178,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tous les membres',
+            widget.localiteLabel != null ? widget.localiteLabel! : 'Tous les membres',
             style: AppTheme.font(size: 18, weight: FontWeight.w800, color: Colors.white),
           ),
           Obx(() {
@@ -235,7 +234,7 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
             color: isDark ? Colors.white : AppColors.ink,
           ),
           decoration: InputDecoration(
-            hintText: 'Rechercher un membre...',
+            hintText: 'Rechercher un membre, une localité...',
             hintStyle: GoogleFonts.plusJakartaSans(
               fontSize: 14,
               color: isDark ? Colors.grey.shade500 : Colors.grey.shade400,
@@ -405,6 +404,28 @@ class _MembreDetailState extends State<MembreDetail> with TickerProviderStateMix
                       fontSize: 10,
                       fontWeight: FontWeight.w500,
                       color: AppColors.primary,
+                    ),
+                  ),
+                if ((user.localite ?? '').trim().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.location_on_outlined, size: 12, color: Color(0xFFDC2626)),
+                        const SizedBox(width: 2),
+                        Flexible(
+                          child: Text(
+                            user.localite!,
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10,
+                              color: isDark ? Colors.grey.shade400 : Colors.grey.shade600,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 const SizedBox(height: 10),

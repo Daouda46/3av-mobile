@@ -3,6 +3,8 @@ import 'package:get/get.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 import '../controllers/auth_controller.dart';
+import '../controllers/finance_controller.dart';
+import '../pages/membre_detail.dart';
 import '../pages/profil_page.dart';
 import '../widgets/cf_central.dart';
 import '../widgets/ui/ui.dart';
@@ -18,6 +20,7 @@ class _ServiceScreemState extends State<ServiceScreem> {
   int _buttonIndex = 0;
   final TextEditingController _searchController = TextEditingController();
   final AuthentificationController _authController = Get.put(AuthentificationController());
+  final FinanceController _financeController = Get.put(FinanceController());
 
   static const _tabs = [
     (label: 'Central', icon: Icons.account_balance_rounded),
@@ -41,6 +44,7 @@ class _ServiceScreemState extends State<ServiceScreem> {
   Future<void> _reloadData() async {
     await _authController.getListeService();
     await _authController.getListePersonnel();
+    await _financeController.getListeLocalite();
     if (mounted) setState(() {});
   }
 
@@ -69,6 +73,7 @@ class _ServiceScreemState extends State<ServiceScreem> {
                 child: _buildFilters(),
               ),
             ),
+            SliverToBoxAdapter(child: _buildLocaliteMatches()),
             SliverToBoxAdapter(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
@@ -125,8 +130,67 @@ class _ServiceScreemState extends State<ServiceScreem> {
         ],
         bottom: HeaderSearchField(
           controller: _searchController,
-          hint: 'Rechercher un service, une structure…',
+          hint: 'Rechercher un service, une structure, une localité…',
           onChanged: (_) => setState(() {}),
+        ),
+      );
+    });
+  }
+
+  // ── Localités ──────────────────────────────────────────────
+  /// Localités des membres (id → libellé, nombre de membres), triées par nom.
+  List<_LocaliteCount> get _localites {
+    // Libellés depuis la table localites ; les membres sont rattachés
+    // par users.localite_id.
+    final names = {for (final l in _financeController.localites) l.id: l.libelle.trim()};
+    final map = <int, _LocaliteCount>{};
+    for (final p in _authController.listePersonnel) {
+      final id = p.localiteId;
+      if (id == null || id == 0) continue;
+      final label = names[id] ?? (p.localite ?? '').trim();
+      if (label.isEmpty) continue;
+      map.putIfAbsent(id, () => _LocaliteCount(id, label)).count++;
+    }
+    return map.values.toList()
+      ..sort((a, b) => a.label.toLowerCase().compareTo(b.label.toLowerCase()));
+  }
+
+  void _openLocalite(_LocaliteCount l) {
+    FocusScope.of(context).unfocus();
+    PersistentNavBarNavigator.pushNewScreen(
+      context,
+      screen: MembreDetail(localiteId: l.id, localiteLabel: l.label),
+      withNavBar: false,
+    );
+  }
+
+  /// Localités correspondant à la recherche, affichées au-dessus des services.
+  Widget _buildLocaliteMatches() {
+    return Obx(() {
+      // Lire la liste observable AVANT tout return, sinon GetX lève
+      // « improper use of GetX » quand la recherche est vide.
+      final localites = _localites;
+      final query = _searchController.text.toLowerCase().trim();
+      if (query.isEmpty) return const SizedBox.shrink();
+      final matches = localites.where((l) => l.label.toLowerCase().contains(query)).toList();
+      if (matches.isEmpty) return const SizedBox.shrink();
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'MEMBRES PAR LOCALITÉ',
+              style: AppTheme.font(size: 12, weight: FontWeight.w800, color: AppColors.muted)
+                  .copyWith(letterSpacing: 0.8),
+            ),
+            const SizedBox(height: 8),
+            for (final l in matches)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _LocaliteTile(localite: l, onTap: () => _openLocalite(l)),
+              ),
+          ],
         ),
       );
     });
@@ -302,4 +366,46 @@ class _PinnedFilters extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(covariant _PinnedFilters oldDelegate) => true;
+}
+
+class _LocaliteCount {
+  final int id;
+  final String label;
+  int count = 0;
+  _LocaliteCount(this.id, this.label);
+}
+
+class _LocaliteTile extends StatelessWidget {
+  final _LocaliteCount localite;
+  final VoidCallback onTap;
+  const _LocaliteTile({required this.localite, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final n = localite.count;
+    return AppCard(
+      onTap: onTap,
+      radius: 16,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      child: Row(
+        children: [
+          const IconBadge(icon: Icons.location_on_rounded, color: Color(0xFFDC2626), size: 38, radius: 12),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(localite.label, style: AppTheme.font(size: 15, weight: FontWeight.w700)),
+                Text(
+                  '$n membre${n > 1 ? 's' : ''}',
+                  style: AppTheme.font(size: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.muted),
+        ],
+      ),
+    );
+  }
 }

@@ -119,21 +119,32 @@ class AuthentificationController extends GetxController {
       PresenceService.instance.start();
       Get.offAll(() => NavBarRoots());
     } else {
-      Get.snackbar(
-        "Connexion",
-        "Échec, identifiants incorrects",
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      // Message renvoyé par le serveur (ex. matricule inexistant).
+      String? message;
+      try {
+        final body = json.decode(request.body);
+        if (body is Map && body['message'] is String) message = body['message'];
+      } catch (_) {}
+      if (request.statusCode == 404) {
+        message ??= "Le matricule « $matricule » n'existe pas dans la base.";
+        AppFeedback.error(message, title: 'Matricule introuvable');
+      } else if (request.statusCode == 401 || request.statusCode == 400) {
+        AppFeedback.error(
+          message ?? 'Matricule ou mot de passe incorrect.',
+          title: 'Connexion refusée',
+        );
+      } else {
+        AppFeedback.error(
+          'Le serveur ne répond pas correctement (code ${request.statusCode}). Réessayez plus tard.',
+          title: 'Connexion',
+        );
+      }
     }
   } catch (e) {
-    print("Erreur : $e");
-
-    Get.snackbar(
-      "Erreur",
-      "Une erreur s'est produite",
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
+    debugPrint("Erreur login : $e");
+    AppFeedback.error(
+      'Impossible de joindre le serveur. Vérifiez votre connexion internet.',
+      title: 'Connexion',
     );
   } finally {
     isLoading.value = false;
@@ -239,6 +250,7 @@ class AuthentificationController extends GetxController {
     required int role_id,
     required int grade_id,
     int? service_id,
+    int? localite_id,
   }) async {
     final currentUser = user.value;
     if (currentUser == null) {
@@ -267,6 +279,8 @@ class AuthentificationController extends GetxController {
           // on les envoie toujours pour ne pas les effacer.
           'service_id': service_id ?? currentUser.service_id,
           'section': currentUser.section,
+          // Idem pour la localité (sinon remise à null).
+          'localite_id': localite_id ?? currentUser.localite_id,
         }),
       );
 
@@ -282,6 +296,7 @@ class AuthentificationController extends GetxController {
             val.emploi_id = emploi_id;
             val.role_id = role_id;
             val.grade_id = grade_id;
+            if (localite_id != null) val.localite_id = localite_id;
             if (service_id != null && service_id != val.service_id) {
               val.service_id = service_id;
               val.service = listeService.firstWhereOrNull((s) => s.id == service_id);
@@ -289,27 +304,12 @@ class AuthentificationController extends GetxController {
           }
         });
 
-        Get.snackbar(
-          "Succès",
-          "Profil mis à jour avec succès",
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
+        AppFeedback.success('Vos informations ont bien été enregistrées.', title: 'Profil mis à jour');
       } else {
-        Get.snackbar(
-          "Erreur",
-          "Échec de mise à jour : ${response.statusCode}",
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-        );
+        AppFeedback.error('Échec de la mise à jour (code ${response.statusCode}).');
       }
     } catch (e) {
-      Get.snackbar(
-        "Erreur",
-        "Une erreur est survenue : $e",
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      AppFeedback.error('Impossible de joindre le serveur. Vérifiez votre connexion.');
     }
   }
   /// Met à jour l'utilisateur en local et sur le backend
