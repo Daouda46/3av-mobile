@@ -336,47 +336,47 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             _section('Carrière', [
               Obx(() => _buildServiceField()),
               Obx(
-                () => _buildDropdown<Localite>(
-                  'Localité',
-                  selectedLocaliteId,
-                  _financeController.localites,
-                  (l) => l.id,
-                  (l) => l.libelle,
-                  (value) => setState(() => selectedLocaliteId = value),
-                  Icons.location_on_outlined,
+                () => _buildPickerField<Localite>(
+                  label: 'Localité',
+                  selectedId: selectedLocaliteId,
+                  items: _financeController.localites,
+                  getId: (l) => l.id,
+                  getLabel: (l) => l.libelle,
+                  onChanged: (value) => setState(() => selectedLocaliteId = value),
+                  icon: Icons.location_on_outlined,
                 ),
               ),
               Obx(
-                () => _buildDropdown<Fonction>(
-                  'Fonction',
-                  selectedFonctionId,
-                  _financeController.fonctions,
-                  (f) => f.id,
-                  (f) => f.libelle,
-                  (value) => setState(() => selectedFonctionId = value),
-                  Icons.work_outline_rounded,
+                () => _buildPickerField<Fonction>(
+                  label: 'Fonction',
+                  selectedId: selectedFonctionId,
+                  items: _financeController.fonctions,
+                  getId: (f) => f.id,
+                  getLabel: (f) => f.libelle,
+                  onChanged: (value) => setState(() => selectedFonctionId = value),
+                  icon: Icons.work_outline_rounded,
                 ),
               ),
               Obx(
-                () => _buildDropdown<Emploi>(
-                  'Emploi',
-                  selectedEmploiId,
-                  _financeController.emplois,
-                  (e) => e.id,
-                  (e) => e.libelle,
-                  (value) => setState(() => selectedEmploiId = value),
-                  Icons.badge_outlined,
+                () => _buildPickerField<Emploi>(
+                  label: 'Emploi',
+                  selectedId: selectedEmploiId,
+                  items: _financeController.emplois,
+                  getId: (e) => e.id,
+                  getLabel: (e) => e.libelle,
+                  onChanged: (value) => setState(() => selectedEmploiId = value),
+                  icon: Icons.badge_outlined,
                 ),
               ),
               Obx(
-                () => _buildDropdown<Grade>(
-                  'Grade',
-                  selectedGradeId,
-                  _financeController.grades,
-                  (f) => f.id,
-                  (f) => f.libelle,
-                  (value) => setState(() => selectedGradeId = value),
-                  Icons.military_tech_outlined,
+                () => _buildPickerField<Grade>(
+                  label: 'Grade',
+                  selectedId: selectedGradeId,
+                  items: _financeController.grades,
+                  getId: (f) => f.id,
+                  getLabel: (f) => f.libelle,
+                  onChanged: (value) => setState(() => selectedGradeId = value),
+                  icon: Icons.military_tech_outlined,
                 ),
               ),
             ]),
@@ -480,38 +480,67 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     );
   }
 
-  Widget _buildDropdown<T>(
-    String label,
-    int? selectedId,
-    List<T> items,
-    int Function(T) getId,
-    String Function(T) getLabel,
-    Function(int?) onChanged,
-    IconData icon,
-  ) {
+  /// Champ de sélection identique au champ Service : ouvre une liste
+  /// avec recherche dans une feuille du bas.
+  Widget _buildPickerField<T>({
+    required String label,
+    required int? selectedId,
+    required List<T> items,
+    required int Function(T) getId,
+    required String Function(T) getLabel,
+    required ValueChanged<int> onChanged,
+    required IconData icon,
+  }) {
+    final selected = items.firstWhereOrNull((item) => getId(item) == selectedId);
+    final loading = items.isEmpty;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: DropdownButtonFormField<int>(
-        isExpanded: true,
-        value: items.any((item) => getId(item) == selectedId) ? selectedId : null,
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        items: items
-            .map(
-              (item) => DropdownMenuItem<int>(
-                value: getId(item),
-                child: Text(
-                  getLabel(item),
-                  overflow: TextOverflow.ellipsis,
-                  maxLines: 1,
+        onTap: loading
+            ? null
+            : () async {
+                FocusScope.of(context).unfocus();
+                final picked = await showModalBottomSheet<int>(
+                  context: context,
+                  isScrollControlled: true,
+                  useSafeArea: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (_) => OptionPickerSheet(
+                    title: label,
+                    icon: icon,
+                    options: [
+                      for (final item in items) (id: getId(item), label: getLabel(item)),
+                    ],
+                    selectedId: selectedId,
+                  ),
+                );
+                if (picked != null) onChanged(picked);
+              },
+        child: InputDecorator(
+          isEmpty: selected == null,
+          decoration: InputDecoration(
+            prefixIcon: Icon(icon, size: 22),
+            suffixIcon: loading
+                ? const Padding(
+                    padding: EdgeInsets.all(14),
+                    child: SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                  )
+                : const Icon(Icons.keyboard_arrow_down_rounded),
+            labelText: label,
+            hintText: loading ? 'Chargement…' : 'Choisir',
+            fillColor: AppColors.fill,
+          ),
+          child: selected == null
+              ? null
+              : Text(
+                  getLabel(selected),
+                  style: AppTheme.font(size: 14, weight: FontWeight.w600),
                 ),
-              ),
-            )
-            .toList(),
-        onChanged: onChanged,
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, size: 22),
-          labelText: label,
-          fillColor: AppColors.fill,
         ),
       ),
     );
@@ -579,157 +608,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => _ServicePickerSheet(
+      builder: (_) => ServicePickerSheet(
         services: _authController.listeService.toList(),
         selectedId: selectedServiceId,
       ),
     );
     if (picked != null) setState(() => selectedServiceId = picked);
-  }
-}
-
-/// Liste des services avec recherche (nom du service ou structure).
-class _ServicePickerSheet extends StatefulWidget {
-  final List<Service> services;
-  final int? selectedId;
-  const _ServicePickerSheet({required this.services, this.selectedId});
-
-  @override
-  State<_ServicePickerSheet> createState() => _ServicePickerSheetState();
-}
-
-class _ServicePickerSheetState extends State<_ServicePickerSheet> {
-  String _query = '';
-
-  static const _zones = ['Central', 'Local', 'Sous-Direction', 'Diaspora'];
-
-  @override
-  Widget build(BuildContext context) {
-    final q = _query.toLowerCase().trim();
-    final items = widget.services.where((s) {
-      if (q.isEmpty) return true;
-      return s.libelle.toLowerCase().contains(q) ||
-          (s.structureController?.toLowerCase().contains(q) ?? false);
-    }).toList()
-      ..sort((a, b) => a.libelle.toLowerCase().compareTo(b.libelle.toLowerCase()));
-
-    return Container(
-      height: MediaQuery.sizeOf(context).height * 0.85,
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      decoration: const BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        children: [
-          const SizedBox(height: 10),
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: AppColors.border,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Choisir mon service',
-                    style: AppTheme.font(size: 18, weight: FontWeight.w800),
-                  ),
-                ),
-                Text(
-                  '${items.length}',
-                  style: AppTheme.font(size: 13, color: AppColors.muted),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              onChanged: (v) => setState(() => _query = v),
-              decoration: const InputDecoration(
-                hintText: 'Rechercher un service, une structure…',
-                prefixIcon: Icon(Icons.search_rounded),
-                fillColor: AppColors.fill,
-              ),
-            ),
-          ),
-          Expanded(
-            child: items.isEmpty
-                ? const EmptyState(
-                    icon: Icons.search_off_rounded,
-                    title: 'Aucun service trouvé',
-                    message: 'Essayez un autre mot-clé.',
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    itemCount: items.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 8),
-                    itemBuilder: (_, i) => _tile(items[i]),
-                  ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tile(Service s) {
-    final selected = s.id == widget.selectedId;
-    final zone = s.localite >= 0 && s.localite < _zones.length ? _zones[s.localite] : null;
-    return Material(
-      color: selected ? AppColors.primarySoft : AppColors.fill,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () => Navigator.pop(context, s.id),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              IconBadge(
-                icon: Icons.apartment_rounded,
-                color: AppColors.fromHex(s.couleur),
-                size: 36,
-                radius: 11,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(s.libelle, style: AppTheme.font(size: 14, weight: FontWeight.w700)),
-                    if ((s.structureController ?? '').isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        s.structureController!,
-                        style: AppTheme.font(size: 12, color: AppColors.body),
-                      ),
-                    ],
-                    if (zone != null) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        zone,
-                        style: AppTheme.font(size: 11, weight: FontWeight.w600, color: AppColors.muted),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (selected)
-                const Padding(
-                  padding: EdgeInsets.only(left: 8),
-                  child: Icon(Icons.check_circle_rounded, color: AppColors.primary),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }

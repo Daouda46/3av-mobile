@@ -39,6 +39,18 @@ class ContactUser extends StatelessWidget {
     return label.isEmpty ? null : label;
   }
 
+  /// Libellé envoyé par l'API (jointure), sinon retrouvé via l'identifiant
+  /// dans la liste correspondante du FinanceController.
+  String _label(String? direct, int? id, List<dynamic> Function(FinanceController f) items) {
+    final name = (direct ?? '').trim();
+    if (name.isNotEmpty) return name;
+    if (id == null || id == 0 || !Get.isRegistered<FinanceController>()) return 'Non renseigné';
+    for (final item in items(Get.find<FinanceController>())) {
+      if (item.id == id) return item.libelle as String;
+    }
+    return 'Non renseigné';
+  }
+
   /// Ouvre WhatsApp sur le premier numéro, au format international (+225…).
   Future<void> _launchWhatsApp(String? phone) => openWhatsApp(phone);
 
@@ -129,6 +141,7 @@ class ContactUser extends StatelessWidget {
                       // Nom
                       Text(
                         '${user.nom} ${user.prenom}',
+                        textAlign: TextAlign.center,
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 20,
                           fontWeight: FontWeight.w700,
@@ -147,6 +160,7 @@ class ContactUser extends StatelessWidget {
                           ),
                           child: Text(
                             user.fonction!,
+                            textAlign: TextAlign.center,
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
@@ -360,7 +374,21 @@ class ContactUser extends StatelessWidget {
           _infoTile(
             icon: Icons.work_rounded,
             title: 'Fonction',
-            value: user.fonction ?? 'N/R',
+            value: _label(user.fonction, user.fonctionId, (f) => f.fonctions),
+            isDark: isDark,
+          ),
+          const SizedBox(height: 12),
+          _infoTile(
+            icon: Icons.business_center_rounded,
+            title: 'Emploi',
+            value: _label(user.emploi, user.emploiId, (f) => f.emplois),
+            isDark: isDark,
+          ),
+          const SizedBox(height: 12),
+          _infoTile(
+            icon: Icons.military_tech_rounded,
+            title: 'Grade',
+            value: _label(user.grade, user.gradeId, (f) => f.grades),
             isDark: isDark,
           ),
           const SizedBox(height: 12),
@@ -370,24 +398,6 @@ class ContactUser extends StatelessWidget {
             value: _localiteLabel() ?? 'Non renseignée',
             isDark: isDark,
           ),
-          // if (user.emploi != null && user.emploi!.isNotEmpty) ...[
-          //   const SizedBox(height: 12),
-          //   _infoTile(
-          //     icon: Icons.business_center_rounded,
-          //     title: 'Emploi',
-          //     value: user.emploi!,
-          //     isDark: isDark,
-          //   ),
-          // ],
-          // if (user.grade != null && user.grade!.isNotEmpty) ...[
-          //   const SizedBox(height: 12),
-          //   _infoTile(
-          //     icon: Icons.star_rounded,
-          //     title: 'Grade',
-          //     value: user.grade!,
-          //     isDark: isDark,
-          //   ),
-          // ],
         
           if (user.libelleRole != null && user.libelleRole!.isNotEmpty) ...[
             const SizedBox(height: 12),

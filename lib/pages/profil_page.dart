@@ -15,11 +15,32 @@ class MyProfileScreen extends StatelessWidget {
   final FinanceController _financeController = Get.put(FinanceController());
 
   MyProfileScreen({super.key}) {
-    // Liste des localités pour afficher le libellé à partir de localite_id.
-    if (_financeController.localites.isEmpty) {
-      Future.microtask(_financeController.getListeLocalite);
-    }
+    // Le profil ne contient que les identifiants (fonction_id, emploi_id,
+    // grade_id, localite_id) : on charge les listes pour afficher les libellés.
+    Future.microtask(() async {
+      if (_financeController.fonctions.isEmpty) await _financeController.getListeFonctions();
+      if (_financeController.emplois.isEmpty) await _financeController.getListeEmplois();
+      if (_financeController.grades.isEmpty) await _financeController.getListeGrades();
+      if (_financeController.localites.isEmpty) await _financeController.getListeLocalite();
+    });
   }
+
+  /// Libellé envoyé par l'API s'il existe, sinon retrouvé via l'identifiant.
+  String? _label(String? direct, int? id, Iterable<dynamic> items) {
+    if ((direct ?? '').trim().isNotEmpty) return direct;
+    if (id == null || id == 0) return null;
+    for (final item in items) {
+      if (item.id == id) return item.libelle as String?;
+    }
+    return null;
+  }
+
+  String? _fonction(dynamic user) =>
+      _label(user?.fonction, user?.fonction_id, _financeController.fonctions);
+  String? _emploi(dynamic user) =>
+      _label(user?.emploi, user?.emploi_id, _financeController.emplois);
+  String? _grade(dynamic user) =>
+      _label(user?.grade, user?.grade_id, _financeController.grades);
 
   String _v(String? value) => (value == null || value.trim().isEmpty) ? 'Non renseigné' : value;
 
@@ -87,9 +108,9 @@ class MyProfileScreen extends StatelessWidget {
                         color: const Color(0xFFDC2626),
                         maxLines: null,
                       ),
-                      InfoTile(icon: Icons.work_outline_rounded, label: 'Fonction', value: _v(user?.fonction), color: AppColors.accent),
-                      InfoTile(icon: Icons.business_center_outlined, label: 'Emploi', value: _v(user?.emploi), color: const Color(0xFF7C3AED)),
-                      InfoTile(icon: Icons.military_tech_outlined, label: 'Grade', value: _v(user?.grade), color: const Color(0xFF0891B2)),
+                      InfoTile(icon: Icons.work_outline_rounded, label: 'Fonction', value: _v(_fonction(user)), maxLines: null, color: AppColors.accent),
+                      InfoTile(icon: Icons.business_center_outlined, label: 'Emploi', value: _v(_emploi(user)), maxLines: null, color: const Color(0xFF7C3AED)),
+                      InfoTile(icon: Icons.military_tech_outlined, label: 'Grade', value: _v(_grade(user)), maxLines: null, color: const Color(0xFF0891B2)),
                     ]),
                     const SizedBox(height: 24),
                     OutlinedButton.icon(
@@ -144,9 +165,10 @@ class MyProfileScreen extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             StatusChip(
-              label: (user?.fonction ?? '').isEmpty ? 'Membre 3AV' : user!.fonction!,
+              label: _fonction(user) ?? 'Membre 3AV',
               icon: Icons.verified_rounded,
               onDark: true,
+              wrap: true,
             ),
           ],
         ),
@@ -179,7 +201,7 @@ class MyProfileScreen extends StatelessWidget {
         children: [
           fact(Icons.badge_outlined, 'Matricule', short(user?.matricule), AppColors.primary),
           Container(width: 1, height: 48, color: AppColors.border),
-          fact(Icons.military_tech_outlined, 'Grade', short(user?.grade), AppColors.accent),
+          fact(Icons.military_tech_outlined, 'Grade', short(_grade(user)), AppColors.accent),
           Container(width: 1, height: 48, color: AppColors.border),
           fact(Icons.layers_outlined, 'Section', short(user?.section), AppColors.success),
         ],

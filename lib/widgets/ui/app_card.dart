@@ -85,17 +85,27 @@ class StatusChip extends StatelessWidget {
   final IconData? icon;
   final bool onDark;
 
+  /// Laisse le texte passer à la ligne au lieu de déborder.
+  /// À utiliser seulement quand la largeur disponible est bornée.
+  final bool wrap;
+
   const StatusChip({
     super.key,
     required this.label,
     this.color = AppColors.primary,
     this.icon,
     this.onDark = false,
+    this.wrap = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final fg = onDark ? Colors.white : color;
+    final text = Text(
+      label,
+      textAlign: TextAlign.center,
+      style: AppTheme.font(size: 11, weight: FontWeight.w700, color: fg),
+    );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
@@ -116,7 +126,7 @@ class StatusChip extends StatelessWidget {
             ),
             const SizedBox(width: 6),
           ],
-          Text(label, style: AppTheme.font(size: 11, weight: FontWeight.w700, color: fg)),
+          if (wrap) Flexible(child: text) else text,
         ],
       ),
     );
@@ -131,6 +141,7 @@ class InfoTile extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
   final Widget? trailing;
+
   /// Lignes max pour la valeur (null = texte complet).
   final int? maxLines;
 
@@ -160,7 +171,10 @@ class InfoTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: AppTheme.font(size: 12, color: AppColors.muted)),
+                  Text(
+                    label,
+                    style: AppTheme.font(size: 12, color: AppColors.muted),
+                  ),
                   const SizedBox(height: 2),
                   Text(
                     value,

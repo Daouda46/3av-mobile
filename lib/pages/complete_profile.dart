@@ -223,21 +223,27 @@ backgroundColor: AppColors.primaryDark,
 
                 const SizedBox(height: 12),
 
-                Obx(
-                  () => _buildDropdown(
+                Obx(() {
+                  final services = authController.listeService;
+                  final service = services.firstWhereOrNull((s) => s.id == selectedServiceId);
+                  return PickerField(
                     label: "Sélectionner le service",
-                    selectedValue: selectedServiceId,
-                    items: authController.listeService,
-                    getId: (service) => service.id,
-                    getLabel: (service) => service.libelle,
-                    onChanged: (value) {
-                      setState(() {
-                        selectedServiceId = value;
-                      });
-                    },
                     icon: Icons.business_outlined,
-                  ),
-                ),
+                    iconColor: AppColors.success,
+                    fillColor: Colors.white,
+                    value: service?.libelle,
+                    subtitle: service?.structureController,
+                    loading: services.isEmpty,
+                    onTap: () async {
+                      final picked = await showServicePicker(
+                        context,
+                        services: services.toList(),
+                        selectedId: selectedServiceId,
+                      );
+                      if (picked != null) setState(() => selectedServiceId = picked);
+                    },
+                  );
+                }),
 
                 // ==================================================
                 // LOCALITE
@@ -606,57 +612,25 @@ backgroundColor: AppColors.primaryDark,
     required Function(int?) onChanged,
     required IconData icon,
   }) {
-    // Vérifie que la valeur sélectionnée existe réellement
-    // dans la liste récupérée depuis l'API.
-    final bool selectedExists =
-        selectedValue != null &&
-        items.any((item) => getId(item) == selectedValue);
-
-    return DropdownButtonFormField<int>(
-      value: selectedExists ? selectedValue : null,
-
-      isExpanded: true,
-
-      decoration: InputDecoration(
-        labelText: label,
-
-        prefixIcon: Icon(icon, color: AppColors.success),
-
-        filled: true,
-        fillColor: Colors.white,
-
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: Colors.grey.shade300),
-        ),
-
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: AppColors.success, width: 1.5),
-        ),
-      ),
-
-      items:
-          items.map((item) {
-            return DropdownMenuItem<int>(
-              value: getId(item),
-
-              child: Text(getLabel(item), overflow: TextOverflow.ellipsis),
-            );
-          }).toList(),
-
-      onChanged: (value) {
-        onChanged(value);
+    // Même champ que sur la page de modification du profil :
+    // liste avec recherche dans une feuille du bas.
+    final selected = items.firstWhereOrNull((item) => getId(item) == selectedValue);
+    return PickerField(
+      label: label,
+      icon: icon,
+      iconColor: AppColors.success,
+      fillColor: Colors.white,
+      value: selected == null ? null : getLabel(selected),
+      loading: items.isEmpty,
+      onTap: () async {
+        final picked = await showOptionPicker(
+          context,
+          title: label.replaceFirst('Sélectionner le ', '').replaceFirst('Sélectionner la ', ''),
+          icon: icon,
+          options: [for (final item in items) (id: getId(item), label: getLabel(item))],
+          selectedId: selectedValue,
+        );
+        if (picked != null) onChanged(picked);
       },
     );
   }
