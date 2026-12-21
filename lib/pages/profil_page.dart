@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 
 import '../controllers/auth_controller.dart';
@@ -82,6 +83,19 @@ class MyProfileScreen extends StatelessWidget {
                         label: 'Téléphone',
                         value: _v(user?.telephone),
                         color: AppColors.success,
+                        maxLines: null,
+                      ),
+                      InfoTile(
+                        icon: FontAwesomeIcons.whatsapp.data,
+                        label: 'WhatsApp',
+                        // Numéro exact enregistré ; sinon celui qui sera utilisé.
+                        value: (user?.whatsapp ?? '').trim().isNotEmpty
+                            ? user!.whatsapp!.trim()
+                            : firstPhoneNumber(user?.telephone) != null
+                                ? '${firstPhoneNumber(user?.telephone)} (téléphone)'
+                                : 'Non renseigné',
+                        color: const Color(0xFF25D366),
+                        maxLines: null,
                       ),
                     ]),
                     const SizedBox(height: 16),
@@ -182,11 +196,14 @@ class MyProfileScreen extends StatelessWidget {
             children: [
               IconBadge(icon: icon, color: color, size: 40, radius: 12),
               const SizedBox(height: 8),
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTheme.font(size: 14, weight: FontWeight.w800),
+              // Valeur complète (un grade long passe à la ligne).
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  value,
+                  textAlign: TextAlign.center,
+                  style: AppTheme.font(size: 14, weight: FontWeight.w800),
+                ),
               ),
               Text(label, style: AppTheme.font(size: 11, color: AppColors.muted)),
             ],
@@ -198,6 +215,7 @@ class MyProfileScreen extends StatelessWidget {
     return AppCard(
       padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           fact(Icons.badge_outlined, 'Matricule', short(user?.matricule), AppColors.primary),
           Container(width: 1, height: 48, color: AppColors.border),

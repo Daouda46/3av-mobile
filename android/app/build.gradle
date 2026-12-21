@@ -31,6 +31,10 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Sécurité : le trafic http non chiffré n'est autorisé qu'en
+        // développement (serveur local). La version publiée (release)
+        // n'accepte que https.
+        manifestPlaceholders["usesCleartextTraffic"] = "true"
     }
 
    signingConfigs {
@@ -44,6 +48,7 @@ android {
 buildTypes {
   release {
     signingConfig signingConfigs.release
+    manifestPlaceholders["usesCleartextTraffic"] = "false"
   }
 }
 }

@@ -6,6 +6,8 @@ class PersonnelModel {
   String prenom;
   String? email;
   String? telephone;
+  /// Numéro WhatsApp (peut différer du téléphone).
+  String? whatsapp;
   String? couleur; // stockée en hex string ex: "#4CAF50"
   int fonctionId;
   int? emploiId;
@@ -28,6 +30,7 @@ class PersonnelModel {
     required this.prenom,
     this.email,
     this.telephone,
+    this.whatsapp,
     this.couleur,
     this.matricule,
     required this.fonctionId,
@@ -55,6 +58,7 @@ class PersonnelModel {
       grade: json['grade'],
       email: json['email'],
       telephone: json['telephone'],
+      whatsapp: json['whatsapp'],
       fonctionId: json['fonction_id'] ?? 0,
       emploiId: json['emploi_id'],
       gradeId: json['grade_id'],
@@ -79,6 +83,7 @@ class PersonnelModel {
       'prenom': prenom,
       'email': email,
       'telephone': telephone,
+      'whatsapp': whatsapp,
       'fonction_id': fonctionId,
       'emploi_id': emploiId,
       'matricule': matricule,

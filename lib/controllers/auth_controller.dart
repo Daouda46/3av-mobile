@@ -13,6 +13,7 @@ import '../model/user_model.dart';
 import '../services/presence_service.dart';
 import '../services/session_timeout.dart';
 import '../sreems/login_screen.dart';
+import '../pages/edit_password.dart';
 import '../widgets/ui/app_feedback.dart';
 
 class AuthentificationController extends GetxController {
@@ -57,6 +58,7 @@ class AuthentificationController extends GetxController {
     final response = await http.post(
       Uri.parse("${url}/change-password"),
       headers: {
+        "Accept": "application/json",
         "Content-Type": "application/json",
         "Authorization": "Bearer $token",
       },
@@ -67,8 +69,12 @@ class AuthentificationController extends GetxController {
       }),
     );
 
-    final data = jsonDecode(response.body);
-
+    dynamic data;
+    try {
+      data = jsonDecode(response.body);
+    } catch (_) {
+      data = {'message': 'Réponse inattendue du serveur (code ${response.statusCode}).'};
+    }
     return {"status": response.statusCode, "data": data};
   }
   // Fonction pour se connecter
@@ -99,7 +105,7 @@ class AuthentificationController extends GetxController {
 
       // Récupération du token
       token = responseData['access_token'];
-      box.write('access_token', token);
+      // Sécurité : jeton gardé en mémoire uniquement, jamais écrit sur le téléphone.
 
       // Récupération des données utilisateur
       var userData = responseData['user'];
@@ -116,23 +122,31 @@ class AuthentificationController extends GetxController {
       //   Get.offAll(() => NavBarRoots());
       // }
       SessionTimeout.instance.start();
+      // Sécurité : mot de passe par défaut → changement obligatoire avant
+      // d'accéder à l'application.
+      if (responseData['must_change_password'] == true) {
+        Get.offAll(() => ChangePasswordPage(forced: true, currentPassword: password));
+        return;
+      }
       PresenceService.instance.start();
       Get.offAll(() => NavBarRoots());
     } else {
-      // Message renvoyé par le serveur (ex. matricule inexistant).
+      // Message renvoyé par le serveur (ex. trop de tentatives).
       String? message;
       try {
         final body = json.decode(request.body);
         if (body is Map && body['message'] is String) message = body['message'];
       } catch (_) {}
-      if (request.statusCode == 404) {
-        message ??= "Le matricule « $matricule » n'existe pas dans la base.";
-        AppFeedback.error(message, title: 'Matricule introuvable');
-      } else if (request.statusCode == 401 || request.statusCode == 400) {
+      if (request.statusCode == 429) {
         AppFeedback.error(
-          message ?? 'Matricule ou mot de passe incorrect.',
-          title: 'Connexion refusée',
+          message ?? 'Trop de tentatives de connexion. Réessayez dans une minute.',
+          title: 'Connexion bloquée',
         );
+      } else if (request.statusCode == 401 ||
+          request.statusCode == 400 ||
+          request.statusCode == 404) {
+        // Sécurité : message identique que le matricule existe ou non.
+        AppFeedback.error('Matricule ou mot de passe incorrect.', title: 'Connexion refusée');
       } else {
         AppFeedback.error(
           'Le serveur ne répond pas correctement (code ${request.statusCode}). Réessayez plus tard.',
@@ -173,7 +187,7 @@ class AuthentificationController extends GetxController {
 
         // Corrigé : on va chercher dans la sous-clé
         token = responseData['access_token'];
-        box.write('access_token', token);
+        // Sécurité : jeton gardé en mémoire uniquement, jamais écrit sur le téléphone.
         var userData = responseData['user'];
         // print(userData);
         user.value = User.fromJson(userData);
@@ -213,7 +227,7 @@ class AuthentificationController extends GetxController {
             Uri.parse('${url}/logout'),
             headers: {
               'Accept': 'application/json',
-              'Authorization': 'Bearer ${box.read('access_token')}',
+              'Authorization': 'Bearer $token',
             },
           )
           .timeout(const Duration(seconds: 5));
@@ -251,6 +265,7 @@ class AuthentificationController extends GetxController {
     required int grade_id,
     int? service_id,
     int? localite_id,
+    String? whatsapp,
   }) async {
     final currentUser = user.value;
     if (currentUser == null) {
@@ -270,6 +285,8 @@ class AuthentificationController extends GetxController {
           'prenom': prenom,
           'email': email,
           'telephone': telephone,
+          // Vide = pas de numéro WhatsApp distinct.
+          'whatsapp': whatsapp ?? currentUser.whatsapp ?? '',
           'matricule': matricule,
           'fonction_id': fonction_id,
           'emploi_id': emploi_id,
@@ -292,6 +309,7 @@ class AuthentificationController extends GetxController {
             val.prenom = prenom;
             val.email = email;
             val.telephone = telephone;
+            if (whatsapp != null) val.whatsapp = whatsapp.isEmpty ? null : whatsapp;
             val.fonction_id = fonction_id;
             val.emploi_id = emploi_id;
             val.role_id = role_id;

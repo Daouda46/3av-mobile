@@ -64,6 +64,9 @@ class _MyAppState extends State<MyApp> {
 /// an expired one is also deleted.
 bool hasValidToken() {
   final storage = GetStorage();
+  // Sécurité : les anciennes versions écrivaient le jeton de connexion sur
+  // le téléphone. Il est désormais gardé en mémoire seulement : on l'efface.
+  storage.remove('access_token');
   final token = storage.read('token');
   if (token is String && token.isNotEmpty && !ApiService().isTokenExpired(token)) {
     return true;

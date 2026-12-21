@@ -51,8 +51,55 @@ class ContactUser extends StatelessWidget {
     return 'Non renseigné';
   }
 
+  /// Numéro WhatsApp renseigné par le membre, sinon son téléphone.
+  String? get _whatsappSource =>
+      (user.whatsapp ?? '').trim().isNotEmpty ? user.whatsapp : user.telephone;
+
   /// Ouvre WhatsApp sur le premier numéro, au format international (+225…).
   Future<void> _launchWhatsApp(String? phone) => openWhatsApp(phone);
+
+  static const double _hPad = 24;
+  static TextStyle get _nameStyle => GoogleFonts.plusJakartaSans(
+        fontSize: 20,
+        fontWeight: FontWeight.w700,
+        color: Colors.white,
+        letterSpacing: -0.5,
+      );
+  static TextStyle get _fonctionStyle => GoogleFonts.plusJakartaSans(
+        fontSize: 12,
+        fontWeight: FontWeight.w500,
+        color: Colors.white.withOpacity(0.9),
+      );
+
+  /// Hauteur de l'en-tête calculée d'après le texte réel : un nom ou une
+  /// fonction longs passent à la ligne sans déborder, quel que soit l'écran
+  /// ou la taille de police du téléphone.
+  double _headerHeight(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final width = mq.size.width - 2 * _hPad;
+    double measure(String text, TextStyle style, double maxWidth) {
+      final tp = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textAlign: TextAlign.center,
+        textDirection: TextDirection.ltr,
+        textScaler: mq.textScaler,
+      )..layout(maxWidth: maxWidth);
+      return tp.height;
+    }
+
+    final hasFonction = (user.fonction ?? '').isNotEmpty;
+    final content = 108 + 12 + // avatar
+        measure('${user.nom} ${user.prenom}', _nameStyle, width) +
+        4 +
+        (hasFonction ? measure(user.fonction!, _fonctionStyle, width - 24) + 8 : 0) +
+        8 +
+        measure('Matricule', _fonctionStyle, width) + 8 + // pastille matricule
+        40 + // marge basse
+        8; // marge de sécurité (arrondis du rendu du texte)
+    // Le contenu commence sous la barre (bouton retour) et la barre d'état.
+    final minimum = mq.padding.top + kToolbarHeight + content;
+    return minimum < 280 ? 280 : minimum;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +112,7 @@ class ContactUser extends StatelessWidget {
           return [
             // ===== SLIVER APP BAR =====
             SliverAppBar(
-              expandedHeight: 280,
+              expandedHeight: _headerHeight(context),
               pinned: true,
               stretch: true,
               backgroundColor: serviceColor,
@@ -100,7 +147,7 @@ class ContactUser extends StatelessWidget {
                 centerTitle: true,
                 titlePadding: const EdgeInsets.all(0),
                 background: Container(
-                  padding: const EdgeInsets.only(bottom: 40),
+                  padding: const EdgeInsets.fromLTRB(_hPad, 0, _hPad, 40),
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
@@ -142,12 +189,7 @@ class ContactUser extends StatelessWidget {
                       Text(
                         '${user.nom} ${user.prenom}',
                         textAlign: TextAlign.center,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
-                          letterSpacing: -0.5,
-                        ),
+                        style: _nameStyle,
                       ),
                       const SizedBox(height: 4),
                       // Fonction
@@ -161,11 +203,7 @@ class ContactUser extends StatelessWidget {
                           child: Text(
                             user.fonction!,
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.white.withOpacity(0.9),
-                            ),
+                            style: _fonctionStyle,
                           ),
                         ),
                       const SizedBox(height: 8),
@@ -260,7 +298,7 @@ class ContactUser extends StatelessWidget {
             icon: FontAwesomeIcons.whatsapp.data,
             label: 'WhatsApp',
             color: Colors.green.shade600,
-            onTap: () => _launchWhatsApp(user.telephone),
+            onTap: () => _launchWhatsApp(_whatsappSource),
           ),
           Container(
             width: 1,
@@ -361,6 +399,17 @@ class ContactUser extends StatelessWidget {
             icon: Icons.phone_rounded,
             title: 'Téléphone',
             value: user.telephone ?? 'Non renseigné',
+            isDark: isDark,
+          ),
+          const SizedBox(height: 12),
+          _infoTile(
+            icon: FontAwesomeIcons.whatsapp.data,
+            title: 'WhatsApp',
+            value: (user.whatsapp ?? '').trim().isNotEmpty
+                ? user.whatsapp!.trim()
+                : firstPhoneNumber(user.telephone) != null
+                    ? '${firstPhoneNumber(user.telephone)} (téléphone)'
+                    : 'Non renseigné',
             isDark: isDark,
           ),
           const SizedBox(height: 12),
@@ -664,7 +713,7 @@ class ContactUser extends StatelessWidget {
                 label: 'WhatsApp',
                 onTap: () {
                   Navigator.pop(context);
-                  _launchWhatsApp(user.telephone);
+                  _launchWhatsApp(_whatsappSource);
                 },
                 color: Colors.green.shade700,
               ),

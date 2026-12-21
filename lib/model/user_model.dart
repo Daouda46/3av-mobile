@@ -5,6 +5,8 @@ class User {
     String nom;
     String prenom;
     String? telephone;
+    /// Numéro WhatsApp (peut différer du téléphone).
+    String? whatsapp;
     String? email;
     String? fonction;
     String? emploi;
@@ -28,6 +30,7 @@ class User {
    required this.role_id,
     required this.first_connexion,
     this.telephone,
+    this.whatsapp,
     this.section,
     this.fonction_id,
     this.localite_id,
@@ -54,6 +57,7 @@ class User {
       first_connexion: map['first_connexion'] ?? 0,
       localite_id: map['localite_id'] ?? 0,
       telephone: map['telephone'],
+      whatsapp: map['whatsapp'],
       fonction_id: map['fonction_id'],
       service_id: map['service_id'],
       emploi_id: map['emploi_id'],
@@ -73,6 +77,7 @@ class User {
       'section': section,
       'email': email,
       'telephone': telephone,
+      'whatsapp': whatsapp,
       'fonction_id': fonction_id,
       'service_id': service_id,
       'localite_id': localite_id,

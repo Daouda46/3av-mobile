@@ -4,6 +4,8 @@ import 'dart:convert';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
@@ -35,6 +37,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController matriculeController;
   late TextEditingController emailController;
   late TextEditingController telephoneController;
+  late TextEditingController whatsappController;
 
   int? selectedFonctionId;
   int? selectedEmploiId;
@@ -102,6 +105,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     matriculeController = TextEditingController(text: user?.matricule ?? '');
     emailController = TextEditingController(text: user?.email ?? '');
     telephoneController = TextEditingController(text: user?.telephone ?? '');
+    whatsappController = TextEditingController(text: user?.whatsapp ?? '');
     selectedFonctionId = user?.fonction_id;
     selectedEmploiId = user?.emploi_id;
     selectedRoleId = user?.role_id;
@@ -205,7 +209,26 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     });
   }
 
+  /// Numéro WhatsApp valide : vide (pas de numéro distinct) ou au moins
+  /// 8 chiffres, avec éventuellement +, espaces, points ou tirets.
+  String? _whatsappError(String value) {
+    final v = value.trim();
+    if (v.isEmpty) return null;
+    if (!RegExp(r'^\+?[0-9 ]+$').hasMatch(v)) {
+      return 'Un seul numéro : chiffres uniquement (et éventuellement + au début).';
+    }
+    final digits = v.replaceAll(RegExp(r'\D'), '').length;
+    if (digits < 8) return 'Numéro trop court.';
+    if (digits > 15) return 'Numéro trop long : saisissez un seul numéro.';
+    return null;
+  }
+
   void _saveProfile() async {
+    final waError = _whatsappError(whatsappController.text);
+    if (waError != null) {
+      AppFeedback.error(waError, title: 'Numéro WhatsApp');
+      return;
+    }
     setLoading(true);
     try {
       await _authController.updateUserRemote(
@@ -214,6 +237,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         matricule: matriculeController.text.trim(),
         email: emailController.text.trim(),
         telephone: telephoneController.text.trim(),
+        whatsapp: whatsappController.text.trim(),
         fonction_id: selectedFonctionId ?? 0,
         emploi_id: selectedEmploiId ?? 0,
         role_id: selectedRoleId ?? 0,
@@ -240,6 +264,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     matriculeController.dispose();
     emailController.dispose();
     telephoneController.dispose();
+    whatsappController.dispose();
     super.dispose();
   }
 
@@ -330,7 +355,36 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 telephoneController,
                 Icons.phone_outlined,
                 keyboardType: TextInputType.phone,
+              ),
+              _buildTextField(
+                'Numéro WhatsApp',
+                whatsappController,
+                FontAwesomeIcons.whatsapp.data,
+                keyboardType: TextInputType.phone,
                 last: true,
+                iconColor: const Color(0xFF25D366),
+                // Un seul numéro : chiffres, espaces, « + » au début ;
+                // pas de « / » ni de second numéro.
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
+                  _SinglePhoneFormatter(),
+                ],
+                helper: 'Un seul numéro, ex. 0707070707 ou +33612345678 (diaspora).',
+                suffix: IconButton(
+                  tooltip: 'Copier le téléphone',
+                  icon: const Icon(Icons.content_copy_rounded, size: 20),
+                  onPressed: () {
+                    final phone = firstPhoneNumber(telephoneController.text);
+                    if (phone == null) {
+                      AppFeedback.info('Renseignez d\'abord votre numéro de téléphone.');
+                      return;
+                    }
+                    // Même règle que la saisie : chiffres et « + » en tête seulement.
+                    final cleaned = (phone.trim().startsWith('+') ? '+' : '') +
+                        phone.replaceAll(RegExp(r'\D'), '');
+                    setState(() => whatsappController.text = cleaned);
+                  },
+                ),
               ),
             ]),
             _section('Carrière', [
@@ -460,20 +514,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     IconData icon, {
     TextInputType keyboardType = TextInputType.text,
     bool last = false,
+    String? helper,
+    Widget? suffix,
+    Color? iconColor,
+    List<TextInputFormatter>? inputFormatters,
   }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: TextField(
         controller: controller,
         keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         // "Next" moves to the following field; the last one closes the keyboard.
         textInputAction: last ? TextInputAction.done : TextInputAction.next,
         onSubmitted: last ? (_) => FocusScope.of(context).unfocus() : null,
         // Keeps the focused field clear of the fixed save bar.
         scrollPadding: const EdgeInsets.only(bottom: 120),
         decoration: InputDecoration(
-          prefixIcon: Icon(icon, size: 22),
+          prefixIcon: Icon(icon, size: 22, color: iconColor),
+          suffixIcon: suffix,
           labelText: label,
+          helperText: helper,
+          helperMaxLines: 3,
           fillColor: AppColors.fill,
         ),
       ),
@@ -614,5 +676,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
     );
     if (picked != null) setState(() => selectedServiceId = picked);
+  }
+}
+
+/// Garde un seul numéro de téléphone : « + » seulement en tête,
+/// pas d'espaces doublés, 15 chiffres au plus (norme internationale E.164).
+class _SinglePhoneFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    final text = newValue.text;
+    final plus = text.startsWith('+');
+    var body = text.replaceAll('+', '').replaceAll(RegExp(r' {2,}'), ' ');
+    if (plus) body = body.trimLeft();
+    final cleaned = (plus ? '+' : '') + body;
+    final digits = cleaned.replaceAll(RegExp(r'\D'), '').length;
+    if (digits > 15) return oldValue;
+    if (cleaned == text) return newValue;
+    return TextEditingValue(
+      text: cleaned,
+      selection: TextSelection.collapsed(offset: cleaned.length),
+    );
   }
 }
